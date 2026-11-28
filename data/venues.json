@@ -67,6 +67,51 @@
          }
         ],
         "szd": "Small"
+       },
+       {
+        "n": "Chicken, Egg & Cheese Biscuit",
+        "k": {
+         "cal": 550,
+         "p": 27,
+         "c": 48,
+         "f": 28
+        }
+       },
+       {
+        "n": "Chicken, Egg & Cheese Muffin",
+        "k": {
+         "cal": 410,
+         "p": 27,
+         "c": 36,
+         "f": 18
+        }
+       },
+       {
+        "n": "Bacon, Egg & Cheese Muffin",
+        "k": {
+         "cal": 300,
+         "p": 16,
+         "c": 28,
+         "f": 13
+        }
+       },
+       {
+        "n": "Buttery Biscuit",
+        "k": {
+         "cal": 290,
+         "p": 4,
+         "c": 37,
+         "f": 15
+        }
+       },
+       {
+        "n": "Berry Parfait",
+        "k": {
+         "cal": 270,
+         "p": 13,
+         "c": 35,
+         "f": 9
+        }
        }
       ]
      },
@@ -263,6 +308,24 @@
          }
         ],
         "szd": "Cup"
+       },
+       {
+        "n": "Kale Crunch Side",
+        "k": {
+         "cal": 110,
+         "p": 4,
+         "c": 13,
+         "f": 12
+        }
+       },
+       {
+        "n": "Waffle Potato Chips",
+        "k": {
+         "cal": 220,
+         "p": 3,
+         "c": 17,
+         "f": 8
+        }
        }
       ]
      },
@@ -296,6 +359,24 @@
        {
         "n": "Sweet & Spicy Sriracha",
         "fs": 68754071
+       },
+       {
+        "n": "Honey Roasted BBQ",
+        "k": {
+         "cal": 60,
+         "p": 0,
+         "c": 3,
+         "f": 5
+        }
+       },
+       {
+        "n": "Avocado Lime Ranch Dressing",
+        "k": {
+         "cal": 310,
+         "p": 1,
+         "c": 3,
+         "f": 32
+        }
        }
       ]
      },
@@ -422,6 +503,120 @@
        {
         "n": "Coffee",
         "fs": 68753883
+       },
+       {
+        "n": "Iced Coffee",
+        "k": {
+         "cal": 200,
+         "p": 7,
+         "c": 34,
+         "f": 4
+        }
+       },
+       {
+        "n": "Vanilla Iced Coffee",
+        "k": {
+         "cal": 200,
+         "p": 7,
+         "c": 33,
+         "f": 4
+        }
+       },
+       {
+        "n": "Frosted Coffee",
+        "k": {
+         "cal": 260,
+         "p": 7,
+         "c": 45,
+         "f": 7
+        }
+       },
+       {
+        "n": "Coca-Cola",
+        "k": {
+         "cal": 170,
+         "p": 0,
+         "c": 46,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 130,
+           "p": 0,
+           "c": 35,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 170,
+           "p": 0,
+           "c": 46,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 250,
+           "p": 0,
+           "c": 68,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Dr Pepper",
+        "k": {
+         "cal": 170,
+         "p": 0,
+         "c": 44,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 130,
+           "p": 0,
+           "c": 34,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 170,
+           "p": 0,
+           "c": 44,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 250,
+           "p": 0,
+           "c": 64,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Sunjoy (½ sweet tea, ½ lemonade), medium",
+        "k": {
+         "cal": 240,
+         "p": 0,
+         "c": 60,
+         "f": 0
+        }
        }
       ]
      }
@@ -3273,6 +3468,51 @@
          }
         ],
         "szd": "Small"
+       },
+       {
+        "n": "Chicken, Egg & Cheese Biscuit",
+        "k": {
+         "cal": 550,
+         "p": 27,
+         "c": 48,
+         "f": 28
+        }
+       },
+       {
+        "n": "Chicken, Egg & Cheese Muffin",
+        "k": {
+         "cal": 410,
+         "p": 27,
+         "c": 36,
+         "f": 18
+        }
+       },
+       {
+        "n": "Bacon, Egg & Cheese Muffin",
+        "k": {
+         "cal": 300,
+         "p": 16,
+         "c": 28,
+         "f": 13
+        }
+       },
+       {
+        "n": "Buttery Biscuit",
+        "k": {
+         "cal": 290,
+         "p": 4,
+         "c": 37,
+         "f": 15
+        }
+       },
+       {
+        "n": "Berry Parfait",
+        "k": {
+         "cal": 270,
+         "p": 13,
+         "c": 35,
+         "f": 9
+        }
        }
       ]
      },
@@ -3469,6 +3709,24 @@
          }
         ],
         "szd": "Cup"
+       },
+       {
+        "n": "Kale Crunch Side",
+        "k": {
+         "cal": 110,
+         "p": 4,
+         "c": 13,
+         "f": 12
+        }
+       },
+       {
+        "n": "Waffle Potato Chips",
+        "k": {
+         "cal": 220,
+         "p": 3,
+         "c": 17,
+         "f": 8
+        }
        }
       ]
      },
@@ -3502,6 +3760,24 @@
        {
         "n": "Sweet & Spicy Sriracha",
         "fs": 68754071
+       },
+       {
+        "n": "Honey Roasted BBQ",
+        "k": {
+         "cal": 60,
+         "p": 0,
+         "c": 3,
+         "f": 5
+        }
+       },
+       {
+        "n": "Avocado Lime Ranch Dressing",
+        "k": {
+         "cal": 310,
+         "p": 1,
+         "c": 3,
+         "f": 32
+        }
        }
       ]
      },
@@ -3628,6 +3904,120 @@
        {
         "n": "Coffee",
         "fs": 68753883
+       },
+       {
+        "n": "Iced Coffee",
+        "k": {
+         "cal": 200,
+         "p": 7,
+         "c": 34,
+         "f": 4
+        }
+       },
+       {
+        "n": "Vanilla Iced Coffee",
+        "k": {
+         "cal": 200,
+         "p": 7,
+         "c": 33,
+         "f": 4
+        }
+       },
+       {
+        "n": "Frosted Coffee",
+        "k": {
+         "cal": 260,
+         "p": 7,
+         "c": 45,
+         "f": 7
+        }
+       },
+       {
+        "n": "Coca-Cola",
+        "k": {
+         "cal": 170,
+         "p": 0,
+         "c": 46,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 130,
+           "p": 0,
+           "c": 35,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 170,
+           "p": 0,
+           "c": 46,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 250,
+           "p": 0,
+           "c": 68,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Dr Pepper",
+        "k": {
+         "cal": 170,
+         "p": 0,
+         "c": 44,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 130,
+           "p": 0,
+           "c": 34,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 170,
+           "p": 0,
+           "c": 44,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 250,
+           "p": 0,
+           "c": 64,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Sunjoy (½ sweet tea, ½ lemonade), medium",
+        "k": {
+         "cal": 240,
+         "p": 0,
+         "c": 60,
+         "f": 0
+        }
        }
       ]
      }
@@ -3682,6 +4072,24 @@
        {
         "n": "Hamburger",
         "fs": 68409693
+       },
+       {
+        "n": "Bacon Quarter Pounder with Cheese",
+        "k": {
+         "cal": 630,
+         "p": 36,
+         "c": 43,
+         "f": 35
+        }
+       },
+       {
+        "n": "Daily Double",
+        "k": {
+         "cal": 490,
+         "p": 22,
+         "c": 30,
+         "f": 31
+        }
        }
       ]
      },
@@ -3742,6 +4150,35 @@
        {
         "n": "Filet-O-Fish",
         "fs": 62015
+       },
+       {
+        "n": "Spicy Deluxe McCrispy",
+        "k": {
+         "cal": 530,
+         "p": 27,
+         "c": 49,
+         "f": 26
+        }
+       },
+       {
+        "n": "McCrispy Strips",
+        "k": {
+         "cal": 460,
+         "p": 40,
+         "c": 24,
+         "f": 23
+        },
+        "sz": [
+         {
+          "l": "3 pc",
+          "x": 0.75
+         },
+         {
+          "l": "4 pc",
+          "x": 1
+         }
+        ],
+        "szd": "4 pc"
        }
       ]
      },
@@ -3815,6 +4252,116 @@
        {
         "n": "Hotcakes",
         "fs": 5408664
+       },
+       {
+        "n": "Chicken McGriddles",
+        "k": {
+         "cal": 380,
+         "p": 14,
+         "c": 50,
+         "f": 14
+        },
+        "d": "Regional, not at every McDonald's"
+       },
+       {
+        "n": "Sausage McMuffin",
+        "k": {
+         "cal": 400,
+         "p": 14,
+         "c": 29,
+         "f": 26
+        }
+       },
+       {
+        "n": "Sausage, Egg & Cheese McGriddles",
+        "k": {
+         "cal": 550,
+         "p": 19,
+         "c": 44,
+         "f": 33
+        }
+       },
+       {
+        "n": "Bacon, Egg & Cheese Bagel",
+        "k": {
+         "cal": 590,
+         "p": 25,
+         "c": 56,
+         "f": 30
+        }
+       },
+       {
+        "n": "Sausage, Egg & Cheese Bagel",
+        "k": {
+         "cal": 710,
+         "p": 27,
+         "c": 56,
+         "f": 42
+        }
+       },
+       {
+        "n": "Steak, Egg & Cheese Bagel",
+        "k": {
+         "cal": 680,
+         "p": 34,
+         "c": 57,
+         "f": 35
+        }
+       },
+       {
+        "n": "Egg & Cheese Bagel",
+        "k": {
+         "cal": 520,
+         "p": 21,
+         "c": 55,
+         "f": 24
+        }
+       },
+       {
+        "n": "Chicken Biscuit",
+        "k": {
+         "cal": 420,
+         "p": 14,
+         "c": 46,
+         "f": 20
+        },
+        "d": "Regional"
+       },
+       {
+        "n": "Big Breakfast",
+        "k": {
+         "cal": 1060,
+         "p": 26,
+         "c": 131,
+         "f": 48
+        }
+       },
+       {
+        "n": "Big Breakfast with Hotcakes",
+        "k": {
+         "cal": 1340,
+         "p": 36,
+         "c": 158,
+         "f": 63
+        }
+       },
+       {
+        "n": "Hotcakes and Sausage",
+        "k": {
+         "cal": 770,
+         "p": 15,
+         "c": 102,
+         "f": 33
+        }
+       },
+       {
+        "n": "Fruit & Maple Oatmeal",
+        "k": {
+         "cal": 320,
+         "p": 6,
+         "c": 64,
+         "f": 4.5
+        }
        }
       ]
      },
@@ -3904,6 +4451,782 @@
          }
         ],
         "szd": "Medium (21 oz)"
+       },
+       {
+        "n": "Hot Caramel Sundae",
+        "k": {
+         "cal": 330,
+         "p": 7,
+         "c": 58,
+         "f": 7
+        }
+       },
+       {
+        "n": "Chocolate Shake",
+        "k": {
+         "cal": 650,
+         "p": 15,
+         "c": 107,
+         "f": 17
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 520,
+           "p": 12,
+           "c": 85,
+           "f": 14
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 650,
+           "p": 15,
+           "c": 107,
+           "f": 17
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 800,
+           "p": 18,
+           "c": 134,
+           "f": 20
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Vanilla Shake",
+        "k": {
+         "cal": 570,
+         "p": 12,
+         "c": 97,
+         "f": 15
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 480,
+           "p": 10,
+           "c": 80,
+           "f": 13
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 570,
+           "p": 12,
+           "c": 97,
+           "f": 15
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 780,
+           "p": 17,
+           "c": 133,
+           "f": 19
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Strawberry Shake",
+        "k": {
+         "cal": 600,
+         "p": 13,
+         "c": 99,
+         "f": 16
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 470,
+           "p": 10,
+           "c": 77,
+           "f": 13
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 600,
+           "p": 13,
+           "c": 99,
+           "f": 16
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 850,
+           "p": 19,
+           "c": 143,
+           "f": 21
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Sprite",
+        "k": {
+         "cal": 250,
+         "p": 0,
+         "c": 64,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 190,
+           "p": 0,
+           "c": 49,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 250,
+           "p": 0,
+           "c": 64,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 350,
+           "p": 0,
+           "c": 91,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Dr Pepper",
+        "k": {
+         "cal": 250,
+         "p": 0,
+         "c": 68,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 250,
+           "p": 0,
+           "c": 68,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 280,
+           "p": 0,
+           "c": 98,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Diet Coke",
+        "k": {
+         "cal": 0,
+         "p": 0,
+         "c": 0,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 0,
+           "p": 0,
+           "c": 0,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 0,
+           "p": 0,
+           "c": 1,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Unsweetened Iced Tea",
+        "k": {
+         "cal": 0,
+         "p": 1,
+         "c": 0,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 0,
+           "p": 1,
+           "c": 0,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 0,
+           "p": 1,
+           "c": 0,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 0,
+           "p": 1,
+           "c": 0,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Lemonade",
+        "k": {
+         "cal": 190,
+         "p": 1,
+         "c": 48,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 120,
+           "p": 0,
+           "c": 31,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 190,
+           "p": 1,
+           "c": 48,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 270,
+           "p": 1,
+           "c": 68,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Hi-C Orange Lavaburst",
+        "k": {
+         "cal": 280,
+         "p": 0,
+         "c": 73,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 220,
+           "p": 0,
+           "c": 56,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 280,
+           "p": 0,
+           "c": 73,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 410,
+           "p": 0,
+           "c": 104,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Minute Maid Orange Juice",
+        "k": {
+         "cal": 190,
+         "p": 3,
+         "c": 45,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 150,
+           "p": 2,
+           "c": 36,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 190,
+           "p": 3,
+           "c": 45,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 270,
+           "p": 4,
+           "c": 65,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Frozen Coca-Cola Classic",
+        "k": {
+         "cal": 80,
+         "p": 0,
+         "c": 21,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 60,
+           "p": 0,
+           "c": 16,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 80,
+           "p": 0,
+           "c": 21,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 110,
+           "p": 0,
+           "c": 29,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Frozen Fanta Blue Raspberry",
+        "k": {
+         "cal": 80,
+         "p": 0,
+         "c": 20,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 60,
+           "p": 0,
+           "c": 16,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 80,
+           "p": 0,
+           "c": 20,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 110,
+           "p": 0,
+           "c": 29,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "1% Low Fat Milk",
+        "k": {
+         "cal": 100,
+         "p": 8,
+         "c": 12,
+         "f": 2
+        }
+       },
+       {
+        "n": "Low Fat Chocolate Milk",
+        "k": {
+         "cal": 130,
+         "p": 9,
+         "c": 18,
+         "f": 2.5
+        }
+       }
+      ]
+     },
+     {
+      "name": "McCafé",
+      "items": [
+       {
+        "n": "Iced Coffee",
+        "k": {
+         "cal": 190,
+         "p": 2,
+         "c": 32,
+         "f": 6
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 150,
+           "p": 1,
+           "c": 25,
+           "f": 5
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 190,
+           "p": 2,
+           "c": 32,
+           "f": 6
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 270,
+           "p": 2,
+           "c": 47,
+           "f": 8
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Iced Caramel Coffee",
+        "k": {
+         "cal": 200,
+         "p": 3,
+         "c": 31,
+         "f": 6
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 150,
+           "p": 2,
+           "c": 23,
+           "f": 5
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 200,
+           "p": 3,
+           "c": 31,
+           "f": 6
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 280,
+           "p": 5,
+           "c": 46,
+           "f": 8
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Iced French Vanilla Coffee",
+        "k": {
+         "cal": 200,
+         "p": 2,
+         "c": 33,
+         "f": 6
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 150,
+           "p": 1,
+           "c": 25,
+           "f": 5
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 200,
+           "p": 2,
+           "c": 33,
+           "f": 6
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 280,
+           "p": 2,
+           "c": 49,
+           "f": 8
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Premium Roast Coffee",
+        "k": {
+         "cal": 10,
+         "p": 1,
+         "c": 1,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 5,
+           "p": 0,
+           "c": 1,
+           "f": 0
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 10,
+           "p": 1,
+           "c": 1,
+           "f": 0
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 10,
+           "p": 1,
+           "c": 2,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Latte",
+        "k": {
+         "cal": 190,
+         "p": 10,
+         "c": 17,
+         "f": 9
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 140,
+           "p": 8,
+           "c": 13,
+           "f": 7
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 190,
+           "p": 10,
+           "c": 17,
+           "f": 9
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 250,
+           "p": 13,
+           "c": 22,
+           "f": 12
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Iced Latte",
+        "k": {
+         "cal": 120,
+         "p": 6,
+         "c": 11,
+         "f": 6
+        },
+        "sz": [
+         {
+          "l": "Small",
+          "k": {
+           "cal": 80,
+           "p": 5,
+           "c": 8,
+           "f": 4
+          }
+         },
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 120,
+           "p": 6,
+           "c": 11,
+           "f": 6
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Caramel Latte",
+        "k": {
+         "cal": 320,
+         "p": 11,
+         "c": 49,
+         "f": 8
+        },
+        "sz": [
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 320,
+           "p": 11,
+           "c": 49,
+           "f": 8
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 390,
+           "p": 14,
+           "c": 60,
+           "f": 11
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Mocha Latte",
+        "k": {
+         "cal": 370,
+         "p": 10,
+         "c": 56,
+         "f": 11
+        },
+        "sz": [
+         {
+          "l": "Medium",
+          "k": {
+           "cal": 370,
+           "p": 10,
+           "c": 56,
+           "f": 11
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 460,
+           "p": 14,
+           "c": 68,
+           "f": 14
+          }
+         }
+        ],
+        "szd": "Medium"
+       },
+       {
+        "n": "Caramel Frappé (medium)",
+        "k": {
+         "cal": 490,
+         "p": 8,
+         "c": 70,
+         "f": 20
+        }
        }
       ]
      },
@@ -3925,6 +5248,42 @@
        {
         "n": "Honey Mustard Sauce",
         "fs": 63521
+       },
+       {
+        "n": "Spicy Buffalo Sauce",
+        "k": {
+         "cal": 30,
+         "p": 0,
+         "c": 1,
+         "f": 3
+        }
+       },
+       {
+        "n": "Creamy Chili McCrispy Strip Dip",
+        "k": {
+         "cal": 110,
+         "p": 0,
+         "c": 3,
+         "f": 11
+        }
+       },
+       {
+        "n": "Ketchup Packet",
+        "k": {
+         "cal": 10,
+         "p": 0,
+         "c": 2,
+         "f": 0
+        }
+       },
+       {
+        "n": "Mayonnaise Packet",
+        "k": {
+         "cal": 90,
+         "p": 0,
+         "c": 0,
+         "f": 10
+        }
        }
       ]
      }
@@ -3979,6 +5338,33 @@
        {
         "n": "Spicy Potato Soft Taco",
         "fs": 68996342
+       },
+       {
+        "n": "Soft Taco Supreme (beef)",
+        "k": {
+         "cal": 200,
+         "p": 9,
+         "c": 21,
+         "f": 9
+        }
+       },
+       {
+        "n": "Soft Taco Supreme (chicken)",
+        "k": {
+         "cal": 180,
+         "p": 12,
+         "c": 19,
+         "f": 6
+        }
+       },
+       {
+        "n": "Cantina Chicken Soft Taco",
+        "k": {
+         "cal": 210,
+         "p": 12,
+         "c": 19,
+         "f": 10
+        }
        }
       ]
      },
@@ -4016,6 +5402,42 @@
        {
         "n": "Chicken Enchilada Burrito",
         "fs": 73614708
+       },
+       {
+        "n": "Burrito Supreme (chicken)",
+        "k": {
+         "cal": 370,
+         "p": 19,
+         "c": 49,
+         "f": 11
+        }
+       },
+       {
+        "n": "Burrito Supreme (steak)",
+        "k": {
+         "cal": 380,
+         "p": 19,
+         "c": 50,
+         "f": 12
+        }
+       },
+       {
+        "n": "Cantina Chicken Burrito",
+        "k": {
+         "cal": 540,
+         "p": 24,
+         "c": 42,
+         "f": 31
+        }
+       },
+       {
+        "n": "Beefy Melt Burrito",
+        "k": {
+         "cal": 620,
+         "p": 20,
+         "c": 70,
+         "f": 29
+        }
        }
       ]
      },
@@ -4053,6 +5475,42 @@
        {
         "n": "Cheesy Roll Up",
         "fs": 83500044
+       },
+       {
+        "n": "Chicken Quesadilla",
+        "k": {
+         "cal": 490,
+         "p": 26,
+         "c": 44,
+         "f": 23
+        }
+       },
+       {
+        "n": "Cantina Chicken Quesadilla",
+        "k": {
+         "cal": 570,
+         "p": 29,
+         "c": 42,
+         "f": 32
+        }
+       },
+       {
+        "n": "Black Bean Crunchwrap Supreme",
+        "k": {
+         "cal": 520,
+         "p": 13,
+         "c": 78,
+         "f": 17
+        }
+       },
+       {
+        "n": "Black Bean Chalupa Supreme",
+        "k": {
+         "cal": 340,
+         "p": 10,
+         "c": 36,
+         "f": 17
+        }
        }
       ]
      },
@@ -4103,6 +5561,24 @@
          "delight",
          "delights"
         ]
+       },
+       {
+        "n": "Chips and Nacho Cheese Sauce",
+        "k": {
+         "cal": 220,
+         "p": 3,
+         "c": 24,
+         "f": 13
+        }
+       },
+       {
+        "n": "Black Beans",
+        "k": {
+         "cal": 50,
+         "p": 3,
+         "c": 7,
+         "f": 1.5
+        }
        }
       ]
      },
@@ -4116,6 +5592,140 @@
        {
         "n": "Breakfast Crunchwrap (sausage)",
         "fs": 83500131
+       },
+       {
+        "n": "Breakfast Crunchwrap (steak)",
+        "k": {
+         "cal": 650,
+         "p": 24,
+         "c": 55,
+         "f": 38
+        }
+       },
+       {
+        "n": "Hash Brown",
+        "k": {
+         "cal": 170,
+         "p": 2,
+         "c": 14,
+         "f": 11
+        }
+       },
+       {
+        "n": "Cheesy Toasted Breakfast Burrito (sausage)",
+        "k": {
+         "cal": 350,
+         "p": 10,
+         "c": 38,
+         "f": 17
+        }
+       },
+       {
+        "n": "Cheesy Toasted Breakfast Burrito (bacon)",
+        "k": {
+         "cal": 350,
+         "p": 13,
+         "c": 38,
+         "f": 16
+        }
+       },
+       {
+        "n": "Cheesy Toasted Breakfast Burrito (potato)",
+        "k": {
+         "cal": 340,
+         "p": 9,
+         "c": 44,
+         "f": 14
+        }
+       },
+       {
+        "n": "Grande Toasted Breakfast Burrito (sausage)",
+        "k": {
+         "cal": 570,
+         "p": 21,
+         "c": 51,
+         "f": 31
+        }
+       },
+       {
+        "n": "Grande Toasted Breakfast Burrito (bacon)",
+        "k": {
+         "cal": 570,
+         "p": 23,
+         "c": 51,
+         "f": 30
+        }
+       },
+       {
+        "n": "Grande Toasted Breakfast Burrito (steak)",
+        "k": {
+         "cal": 570,
+         "p": 27,
+         "c": 52,
+         "f": 28
+        }
+       },
+       {
+        "n": "Breakfast Quesadilla (sausage)",
+        "k": {
+         "cal": 500,
+         "p": 23,
+         "c": 42,
+         "f": 27
+        }
+       },
+       {
+        "n": "Breakfast Quesadilla (steak)",
+        "k": {
+         "cal": 500,
+         "p": 28,
+         "c": 43,
+         "f": 23
+        }
+       }
+      ]
+     },
+     {
+      "name": "Drinks",
+      "items": [
+       {
+        "n": "Mtn Dew Baja Blast",
+        "k": {
+         "cal": 280,
+         "p": 0,
+         "c": 74,
+         "f": 0
+        },
+        "sz": [
+         {
+          "l": "16 oz",
+          "k": {
+           "cal": 220,
+           "p": 0,
+           "c": 59,
+           "f": 0
+          }
+         },
+         {
+          "l": "20 oz",
+          "k": {
+           "cal": 280,
+           "p": 0,
+           "c": 74,
+           "f": 0
+          }
+         },
+         {
+          "l": "30 oz",
+          "k": {
+           "cal": 420,
+           "p": 0,
+           "c": 111,
+           "f": 0
+          }
+         }
+        ],
+        "szd": "20 oz"
        }
       ]
      }
@@ -4193,6 +5803,24 @@
        {
         "n": "Cheesesteak Melt Hashbrown Bowl",
         "fs": 139435632
+       },
+       {
+        "n": "Ham, Egg & Cheese Hashbrown Bowl",
+        "k": {
+         "cal": 800,
+         "p": 42,
+         "c": 66,
+         "f": 44
+        }
+       },
+       {
+        "n": "Chicken Melt Hashbrown Bowl",
+        "k": {
+         "cal": 625,
+         "p": 41,
+         "c": 65,
+         "f": 25
+        }
        }
       ]
      },
@@ -4242,6 +5870,105 @@
        {
         "n": "Grilled Cheese",
         "fs": 75583893
+       },
+       {
+        "n": "Texas Sausage, Egg & Cheese Melt",
+        "k": {
+         "cal": 850,
+         "p": 28,
+         "c": 40,
+         "f": 63
+        }
+       },
+       {
+        "n": "Texas Ham, Egg & Cheese Melt",
+        "k": {
+         "cal": 700,
+         "p": 33,
+         "c": 46,
+         "f": 41.5
+        }
+       },
+       {
+        "n": "Texas Egg & Cheese Melt",
+        "k": {
+         "cal": 590,
+         "p": 18,
+         "c": 39,
+         "f": 39
+        }
+       },
+       {
+        "n": "Texas Chicken Sausage, Egg & Cheese Melt",
+        "k": {
+         "cal": 570,
+         "p": 32,
+         "c": 41,
+         "f": 32
+        }
+       },
+       {
+        "n": "Sausage, Egg & Cheese Sandwich",
+        "k": {
+         "cal": 530,
+         "p": 23,
+         "c": 28,
+         "f": 36.5
+        }
+       },
+       {
+        "n": "Egg & Cheese Sandwich",
+        "k": {
+         "cal": 270,
+         "p": 13,
+         "c": 27,
+         "f": 12.5
+        }
+       },
+       {
+        "n": "Ham, Egg & Cheese Sandwich",
+        "k": {
+         "cal": 380,
+         "p": 28,
+         "c": 34,
+         "f": 15
+        }
+       },
+       {
+        "n": "Bacon, Egg & Cheese Biscuit",
+        "k": {
+         "cal": 610,
+         "p": 19,
+         "c": 35,
+         "f": 44
+        }
+       },
+       {
+        "n": "Sausage Biscuit",
+        "k": {
+         "cal": 510,
+         "p": 10,
+         "c": 34,
+         "f": 37
+        }
+       },
+       {
+        "n": "Bacon Biscuit",
+        "k": {
+         "cal": 470,
+         "p": 10,
+         "c": 34,
+         "f": 33
+        }
+       },
+       {
+        "n": "Grilled Chicken Bacon Cheese Sandwich Deluxe",
+        "k": {
+         "cal": 630,
+         "p": 41,
+         "c": 30,
+         "f": 38.5
+        }
        }
       ]
      },
@@ -4280,6 +6007,133 @@
        {
         "n": "Biscuit & Sausage Gravy",
         "fs": 75582937
+       },
+       {
+        "n": "Chicken & Eggs",
+        "k": {
+         "cal": 550,
+         "p": 46,
+         "c": 3,
+         "f": 39
+        }
+       },
+       {
+        "n": "Cheese 'N Eggs",
+        "k": {
+         "cal": 280,
+         "p": 18,
+         "c": 2,
+         "f": 22
+        }
+       },
+       {
+        "n": "Country Ham & Eggs",
+        "k": {
+         "cal": 640,
+         "p": 83,
+         "c": 5,
+         "f": 33
+        }
+       },
+       {
+        "n": "Cheesesteak & Eggs",
+        "k": {
+         "cal": 310,
+         "p": 28,
+         "c": 2,
+         "f": 21
+        }
+       },
+       {
+        "n": "Fiesta Protein Bowl",
+        "k": {
+         "cal": 535,
+         "p": 53,
+         "c": 15,
+         "f": 32
+        }
+       }
+      ]
+     },
+     {
+      "name": "Omelets",
+      "items": [
+       {
+        "n": "Cheese Omelet",
+        "k": {
+         "cal": 500,
+         "p": 17,
+         "c": 3,
+         "f": 46
+        }
+       },
+       {
+        "n": "Ham & Cheese Omelet",
+        "k": {
+         "cal": 560,
+         "p": 26,
+         "c": 5,
+         "f": 47.5
+        }
+       },
+       {
+        "n": "Fiesta Omelet",
+        "k": {
+         "cal": 590,
+         "p": 26,
+         "c": 12,
+         "f": 47.5
+        }
+       },
+       {
+        "n": "Cheesesteak Omelet",
+        "k": {
+         "cal": 630,
+         "p": 33,
+         "c": 3,
+         "f": 53
+        }
+       },
+       {
+        "n": "2 Egg Omelet",
+        "k": {
+         "cal": 400,
+         "p": 12,
+         "c": 2,
+         "f": 38
+        }
+       }
+      ]
+     },
+     {
+      "name": "Grits Bowls",
+      "items": [
+       {
+        "n": "Bacon, Egg & Cheese Grits Bowl",
+        "k": {
+         "cal": 330,
+         "p": 16,
+         "c": 17,
+         "f": 21
+        }
+       },
+       {
+        "n": "Sausage, Egg & Cheese Grits Bowl",
+        "k": {
+         "cal": 360,
+         "p": 15,
+         "c": 17,
+         "f": 26
+        }
+       },
+       {
+        "n": "Ham, Egg & Cheese Grits Bowl",
+        "k": {
+         "cal": 290,
+         "p": 19,
+         "c": 19,
+         "f": 15
+        }
        }
       ]
      },
@@ -4309,6 +6163,131 @@
        {
         "n": "Southern Pecan Pie",
         "fs": 75583703
+       },
+       {
+        "n": "Wheat Toast",
+        "k": {
+         "cal": 220,
+         "p": 8,
+         "c": 22,
+         "f": 12
+        }
+       },
+       {
+        "n": "Grilled Biscuit",
+        "k": {
+         "cal": 380,
+         "p": 5,
+         "c": 34,
+         "f": 25
+        }
+       },
+       {
+        "n": "Chicken Sausage (2 patties)",
+        "k": {
+         "cal": 180,
+         "p": 14,
+         "c": 0,
+         "f": 13
+        }
+       }
+      ]
+     },
+     {
+      "name": "Drinks",
+      "items": [
+       {
+        "n": "Coffee",
+        "k": {
+         "cal": 5,
+         "p": 0,
+         "c": 1,
+         "f": 0
+        }
+       },
+       {
+        "n": "Sweet Tea",
+        "k": {
+         "cal": 70,
+         "p": 0,
+         "c": 17,
+         "f": 0
+        }
+       },
+       {
+        "n": "Coca-Cola",
+        "k": {
+         "cal": 160,
+         "p": 0,
+         "c": 44,
+         "f": 0
+        }
+       },
+       {
+        "n": "Diet Coke",
+        "k": {
+         "cal": 0,
+         "p": 0,
+         "c": 0,
+         "f": 0
+        }
+       },
+       {
+        "n": "Sprite",
+        "k": {
+         "cal": 160,
+         "p": 0,
+         "c": 42,
+         "f": 0
+        }
+       },
+       {
+        "n": "Orange Juice",
+        "k": {
+         "cal": 230,
+         "p": 0,
+         "c": 53,
+         "f": 0
+        }
+       },
+       {
+        "n": "Milk",
+        "k": {
+         "cal": 130,
+         "p": 9,
+         "c": 13,
+         "f": 5
+        },
+        "sz": [
+         {
+          "l": "Regular",
+          "k": {
+           "cal": 130,
+           "p": 9,
+           "c": 13,
+           "f": 5
+          }
+         },
+         {
+          "l": "Large",
+          "k": {
+           "cal": 250,
+           "p": 16,
+           "c": 24,
+           "f": 10
+          }
+         }
+        ],
+        "szd": "Regular"
+       },
+       {
+        "n": "Chocolate Milk",
+        "k": {
+         "cal": 230,
+         "p": 9,
+         "c": 31,
+         "f": 9
+        }
        }
       ]
      }
