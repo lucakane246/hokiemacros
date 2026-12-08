@@ -602,7 +602,12 @@ button.profile{width:100%;text-align:left;color:inherit;font:inherit}
 .lpick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--hair);margin-bottom:6px}
 .lpick b{flex:1;font-size:14.5px;font-weight:650}.lpick span{font-size:12px;color:var(--muted);font-weight:600}.lpick i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--acc),.15);color:var(--orange-hi);font-weight:800}
 .lpick.on{border-color:rgba(var(--acc),.5)}.lpick.on i{background:var(--orange);color:#fff}
-.lsx{margin-bottom:10px}.lcar>span{font-size:16px}.lsh,.lset{display:grid;grid-template-columns:34px 1fr 1fr 44px;gap:8px;align-items:center}
+.lsx{margin-bottom:10px}
+.lcf{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:10px}.lcf label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.lcf .numin{height:42px;text-align:center;padding:0 6px}.lcc{margin:8px 0 0;flex-wrap:wrap}.lcc .mchip{flex:1 1 auto;padding:7px 10px}
+.lcfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.lcfoot .lok{width:44px;flex:none}.lest{font-size:13px;color:var(--muted);font-weight:650}
+.lcar.ok .lok{background:#3fae74;border-color:#3fae74;color:#fff}.lcar.ok .numin{border-color:rgba(63,174,116,.5)}
+.lburn{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.4}.lburn a{color:var(--accent,#EE8A3C);font-weight:700;cursor:pointer}.lsh,.lset{display:grid;grid-template-columns:34px 1fr 1fr 44px;gap:8px;align-items:center}
 .lsh{margin:10px 0 4px;font-size:11.5px;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.lsh span:first-child{text-align:center}
 .lset{margin-bottom:6px}.lset>span{text-align:center;font-weight:750;color:var(--muted)}.lset .numin{height:42px;text-align:center;padding:0 6px}
 .lok{height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--hair);color:var(--faint);font-weight:800;font-size:17px}
@@ -2007,7 +2012,7 @@ function renderDiary(slide){
   if(slide) $('meals').animate([{opacity:.3,transform:`translateX(${slide>0?12:-12}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,.9,.24,1)'});
   const xs=exOf(d);
   $('exCard').innerHTML=`<div class="card meal ${slide?'':'rise'}" style="--i:7"><div class="mh"><div class="mealrow" style="gap:12px"><div class="micon" style="background:rgba(226,109,143,.14)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E26D8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg></div><h3>Exercise</h3></div><span class="kc">${xs.length?fmtN(ex):''}</span></div>
-    ${xs.map(x=>`<button class="item exrow" onclick="openExercise('${d}','${x.id}')"><div class="it"><div class="nm">${esc(x.act)}</div><div class="ds">${x.min} min${x.place?' · '+esc(x.place):''}</div></div><div class="kc">${fmtN(x.cal)}</div></button>`).join('')}
+    ${xs.map(x=>`<button class="item exrow" onclick="openExercise('${d}','${x.id}')"><div class="it"><div class="nm">${esc(x.act)}</div><div class="ds">${x.min} min${x.detail?' · '+esc(x.detail):''}${x.place?' · '+esc(x.place):''}</div></div><div class="kc">${fmtN(x.cal)}</div></button>`).join('')}
     <button class="add" onclick="openExercise('${d}')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add exercise</button></div>`;
   const w=dayRec(d).water||0, goal=STORE.goals.water;
   $('waterLbl').textContent=`${w*8} / ${goal*8} oz`;
@@ -2117,23 +2122,64 @@ function L(){ const l=STORE.lift||(STORE.lift={}); l.workouts=l.workouts||[]; l.
 const gymOf=id=>GYMS.gyms.find(g=>g.id===id)||GYMS.gyms[0];
 function gymExercises(gid){ const g=gymOf(gid), m={}; (g.groups||[]).forEach(gr=>gr.ex.forEach(x=>m[x.id]={...x,grp:gr.n})); return m; }
 function exName(e,fallback){ if(String(e).startsWith('c:')) return e.slice(2); for(const g of GYMS.gyms) for(const gr of (g.groups||[])) for(const x of gr.ex) if(x.id===e) return x.n; return fallback||e; }
-// cardio exercises (t:'cardio' in gyms.json) are logged as minutes + optional distance instead of sets × reps
+// cardio exercises (t:'cardio' in gyms.json) log minutes + machine details instead of sets × reps
 function exDef(e){ for(const g of GYMS.gyms) for(const gr of (g.groups||[])) for(const x of gr.ex) if(x.id===e) return x; return null; }
 const isCardio=e=>{ const d=exDef(e); return !!(d&&d.t==='cardio'); };
 const cardioUnit=e=>{ const d=exDef(e); return (d&&d.u)||'mi'; };
-const fmtCardio=(e,c)=>c?`${c.min} min${c.dist?` · ${c.dist} ${cardioUnit(e)}`:''}`:'';
+
+// ---- calorie burn ----
+// MET × the person's own resting burn (Mifflin–St Jeor, from Goals), so weight, height, age and sex all count.
+// Without height/age/sex it falls back to the standard 1 MET = 1 kcal per kg per hour.
+function restKcalMin(){ const p=STORE.profile||{}, lb=latestWeight(); if(!lb) return null; const kg=lb*0.45359237, cm=((+p.ft||0)*12+(+p.inch||0))*2.54;
+  if(cm>100&&+p.age>0&&(p.sex==='m'||p.sex==='f')) return (10*kg+6.25*cm-5*(+p.age)+(p.sex==='f'?-161:5))/1440;
+  return kg/60; }
+const burnPersonal=()=>{ const p=STORE.profile||{}; return ((+p.ft||0)*12+(+p.inch||0))>40&&+p.age>0&&(p.sex==='m'||p.sex==='f'); };
+const kcalMet=(met,min)=>{ const r=restKcalMin(); return r&&met>0&&min>0?Math.round(met*min*r):0; };
+// strength: each set is ~4 s per rep (at least 20 s) of work at a MET set by the kind of exercise
+// (Compendium: vigorous barbell work 6, dumbbells 5, machines/cables 4); time between sets counts as standing rest (MET 2)
+const LIFT_MET={barbell:6,dumbbell:5,machine:4,cable:4,bodyweight:5}, REST_MET=2;
+function liftBurn(exs,liftMin){ let act=0, kc=0, n=0, reps=0;
+  exs.forEach(x=>{ const d=exDef(x.e), met=LIFT_MET[d&&d.t]||5;
+    x.sets.forEach(s=>{ const r=+s[0]||0; if(!r) return; const m=Math.max(20,r*4)/60; act+=m; kc+=met*m; n++; reps+=r; }); });
+  if(!n) return {kcal:0,reps:0,sets:0};
+  const rest=Math.max(0,(liftMin!=null?liftMin:act+n*1.5)-act), r=restKcalMin()||0;
+  return {kcal:Math.round((kc+REST_MET*rest)*r),reps,sets:n}; }
+// what each cardio machine asks for (numbers) and offers as choices
+const CARDIO={
+  treadmill:{f:[['min','Minutes'],['mph','Speed mph'],['inc','Incline %']]},
+  stairmaster:{f:[['min','Minutes'],['floors','Floors']]},
+  'stationary-bike':{f:[['min','Minutes'],['watts','Avg watts'],['dist','Miles']],chips:[['eff','mod',[['easy','Easy'],['mod','Moderate'],['hard','Hard']]]]},
+  swim:{f:[['min','Minutes'],['dist','Yards']],chips:[['stroke','free',[['free','Free'],['back','Back'],['breast','Breast'],['fly','Fly']]],['eff','easy',[['easy','Easy pace'],['hard','Hard pace']]]]}};
+const cardioSpec=e=>CARDIO[e]||{f:[['min','Minutes'],['dist',cardioUnit(e)]]};
+const SWIM_MET={free:[5.8,9.8],back:[4.8,9.5],breast:[5.3,10.3],fly:[13.8,13.8]};
+// METs: treadmill uses the ACSM walking/running equations (speed + grade), StairMaster the ACSM stepping
+// equation from floors per minute (16 steps of 8 in per floor), bike the ACSM cycling equation from watts, swim the Compendium
+function cardioCalc(e,f){ const n=k=>parseFloat(f[k])||0, min=n('min'), det=[]; let met=0, act='';
+  if(e==='treadmill'){ const mph=n('mph'), g=n('inc')/100;
+    if(mph>0){ const S=mph*26.8224, run=mph>=4.5, dist=Math.round(mph*min/60*100)/100;
+      met=(run?0.2*S+0.9*S*g+3.5:0.1*S+1.8*S*g+3.5)/3.5;
+      act=run?(mph<6.75?'Treadmill run, 6 mph':'Treadmill run, 7.5 mph'):(g>=.03?'Incline walk':'Treadmill walk, brisk');
+      det.push(mph+' mph'); if(g) det.push(n('inc')+'% incline'); if(dist) det.push(dist+' mi'); }
+    else { met=4.3; act='Treadmill walk, brisk'; } }
+  else if(e==='stairmaster'){ const fl=n('floors'); act='Stair climber';
+    if(fl>0&&min>0){ const fpm=fl/min; met=(0.2*fpm*16+1.8*fpm*3.25+3.5)/3.5; det.push(fl+' floors'); } else met=9; }
+  else if(e==='stationary-bike'){ const W=n('watts'), lb=latestWeight();
+    if(W>0&&lb){ met=(1.8*W*6.12/(lb*0.45359237)+7)/3.5; det.push(W+' W'); } else met={easy:5.5,mod:6.8,hard:8.8}[f.eff||'mod'];
+    act=met>=7.8?'Stationary bike, vigorous':'Stationary bike, moderate'; if(n('dist')) det.push(n('dist')+' mi'); }
+  else if(e==='swim'){ const st=f.stroke||'free'; met=(SWIM_MET[st]||SWIM_MET.free)[f.eff==='hard'?1:0];
+    act=met>=9?'Swimming laps, vigorous':'Swimming laps, moderate';
+    det.push({free:'freestyle',back:'backstroke',breast:'breaststroke',fly:'butterfly'}[st]); if(n('dist')) det.push(n('dist')+' yd'); }
+  else { met=6; act='Circuit training / HIIT'; if(n('dist')) det.push(n('dist')+' '+cardioUnit(e)); }
+  return {min,met,act,detail:det.join(' · '),kcal:kcalMet(met,min)}; }
+const lastF=last=>last&&last.cardio?(last.f||{min:last.min,dist:last.dist}):{};
+const fmtCardio=(e,last)=>{ const f=lastF(last); if(!f.min) return ''; const c=cardioCalc(e,f); return `${f.min} min${c.detail?' · '+c.detail:''}`; };
 const fmtLast=(e,last)=>last?(last.cardio?fmtCardio(e,last):fmtSets(last.sets)):'';
-// diary activity (and its MET) for a cardio entry
-function cardioAct(e,min,dist){
-  if(e==='stairmaster') return 'Stair climber';
-  if(e==='stationary-bike') return 'Stationary bike, moderate';
-  if(e==='swim') return 'Swimming laps, moderate';
-  const mph=dist>0&&min>0?dist/(min/60):0;
-  return !mph||mph<4.5?'Treadmill walk, brisk':mph<6.75?'Treadmill run, 6 mph':'Treadmill run, 7.5 mph'; }
+// last session's numbers become greyed-out placeholders (pr/pw, pf); tapping ✓ on an untouched row keeps them
 function sessEx(x,last){
-  if(isCardio(x.e)) return {e:x.e,n:exName(x.e,x.n),cardio:true,target:x.reps,note:x.note,min:last&&last.cardio?last.min:'',dist:last&&last.cardio?(last.dist||''):'',ok:false};
+  if(isCardio(x.e)){ const pf=lastF(last), f={}; (cardioSpec(x.e).chips||[]).forEach(([k,def])=>f[k]=pf[k]||def);
+    return {e:x.e,n:exName(x.e,x.n),cardio:true,target:x.reps,note:x.note,f,pf,ok:false}; }
   const n=Math.max(x.sets,0), ls=last&&last.sets;
-  return {e:x.e,n:exName(x.e,x.n),reps:x.reps,rest:x.rest,note:x.note,sets:Array.from({length:n},(_,i)=>{ const p=ls&&(ls[i]||ls[ls.length-1]); return {r:p?p[0]:'',w:p?p[1]:'',ok:false}; })}; }
+  return {e:x.e,n:exName(x.e,x.n),reps:x.reps,rest:x.rest,note:x.note,sets:Array.from({length:n},(_,i)=>{ const p=ls&&(ls[i]||ls[ls.length-1]); return {r:'',w:'',pr:p?p[0]:'',pw:p&&p[1]?p[1]:'',ok:false}; })}; }
 const repTop=r=>{ const m=String(r||'').match(/(\d+)\s*$/); return m?+m[1]:null; };
 const fmtSets=sets=>{ if(!sets||!sets.length) return ''; const w=sets.map(s=>s[1]), r=sets.map(s=>s[0]);
   const sameW=w.every(x=>x===w[0]), sameR=r.every(x=>x===r[0]);
@@ -2266,30 +2312,49 @@ function openSession(){
   openForm({title:a.n,sub:'',saveLabel:'Finish workout',body:'<div id="lsBody"></div>',onOpen:()=>{ lsRender(); clearInterval(sessTimer); sessTimer=setInterval(lsTick,1000); lsTick(); },
     onSave:()=>{ lsSync(); return finishSession(); }});
 }
-function lsTick(){ const a=L().active; if(!a||!formCfg||!$('lsBody')){ clearInterval(sessTimer); return; } const s=Math.floor((Date.now()-a.t0)/1000);
-  $('fSub').textContent=`${gymOf(a.gym).short} · ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+const has=v=>v!==''&&v!=null;
+const cardF=x=>{ const m={...x.pf}; Object.keys(x.f).forEach(k=>{ if(has(x.f[k])) m[k]=x.f[k]; }); return m; };   // typed values over last time's
+function sessKcal(a){ a.ex.forEach(x=>{ if(x.cardio){ x.f=x.f||{}; x.pf=x.pf||{}; } }); const el=(Date.now()-a.t0)/60000; let cm=0, ck=0;
+  a.ex.filter(x=>x.cardio).forEach(x=>{ const c=cardioCalc(x.e,x.f); cm+=c.min; ck+=c.kcal; });
+  const lifts=a.ex.filter(x=>!x.cardio).map(x=>({e:x.e,sets:x.sets.filter(s=>parseFloat(s.r)>0).map(s=>[parseFloat(s.r)])}));
+  return ck+liftBurn(lifts,Math.max(0,el-cm)).kcal; }
+function lsTick(){ const a=L().active; if(!a||!formCfg||!$('lsBody')){ clearInterval(sessTimer); return; } const s=Math.floor((Date.now()-a.t0)/1000), k=sessKcal(a);
+  $('fSub').textContent=`${gymOf(a.gym).short} · ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}${k?` · ≈ ${fmtN(k)} cal`:''}`; }
 function lsSync(){ const a=L().active; if(!a) return;
-  document.querySelectorAll('.lcar').forEach(r=>{ const x=a.ex[+r.dataset.x]; if(!x) return; x.min=r.querySelector('.lm').value; x.dist=r.querySelector('.ld').value; });
-  document.querySelectorAll('.lset:not(.lcar)').forEach(r=>{ const x=a.ex[+r.dataset.x], s=x&&x.sets&&x.sets[+r.dataset.s]; if(!s) return;
+  document.querySelectorAll('.lcar').forEach(r=>{ const x=a.ex[+r.dataset.x]; if(!x||!x.cardio) return; r.querySelectorAll('input[data-k]').forEach(n=>x.f[n.dataset.k]=n.value.trim()); });
+  document.querySelectorAll('.lset').forEach(r=>{ const x=a.ex[+r.dataset.x], s=x&&x.sets&&x.sets[+r.dataset.s]; if(!s) return;
   s.w=r.querySelector('.lw').value; s.r=r.querySelector('.lr').value; }); saveStore(); }
+function lsEst(i){ const x=L().active.ex[i], el=$('lest'+i); if(!x||!el) return; const c=cardioCalc(x.e,cardF(x));
+  el.textContent=c.kcal?`≈ ${fmtN(c.kcal)} cal${c.detail?' · '+c.detail:''}`:(c.min?'Log your weight for a calorie estimate':'Enter minutes for a calorie estimate'); lsTick(); }
 function lsRender(){
   const a=L().active, box=$('lsBody'); if(!a||!box) return; const u=L().unit;
-  box.innerHTML=a.ex.map((x,i)=>{ const last=L().last[x.e];
-    if(x.cardio) return `<div class="lsx"><div class="lsx1"><b>${esc(x.n)}</b><button onclick="lsSync();L().active.ex.splice(${i},1);saveStore();lsRender()" aria-label="Remove exercise">✕</button></div>
+  a.ex.forEach(x=>{ if(x.cardio){ x.f=x.f||{}; x.pf=x.pf||{}; } });
+  box.innerHTML=(burnPersonal()?'':`<p class="lburn">Calorie estimates use your weight. Add your height, age and sex in <a onclick="closeForm();setTimeout(openGoals,320)">Goals</a> to make them fit you.</p>`)
+   +a.ex.map((x,i)=>{ const last=L().last[x.e];
+    if(x.cardio){ const sp=cardioSpec(x.e);
+      return `<div class="lsx"><div class="lsx1"><b>${esc(x.n)}</b><button onclick="lsSync();L().active.ex.splice(${i},1);saveStore();lsRender()" aria-label="Remove exercise">✕</button></div>
       <span class="llast">${x.target?`Target ${esc(x.target)} min · `:''}${last&&last.cardio?`Last: ${esc(fmtCardio(x.e,last))}`:'First time: no numbers yet'}</span>${x.note?`<em class="lnoteex">${esc(x.note)}</em>`:''}
-      <div class="lsh lcarh"><span></span><span>Minutes</span><span>${esc(cardioUnit(x.e))} (optional)</span><span></span></div>
-      <div class="lset lcar ${x.ok?'ok':''}" data-x="${i}"><span>⏱</span><input class="numin lm" inputmode="decimal" value="${esc(x.min)}" placeholder="–" onchange="lsSync()"><input class="numin ld" inputmode="decimal" value="${esc(x.dist)}" placeholder="–" onchange="lsSync()"><button class="lok" onclick="lsCarDone(${i})" aria-label="Done">✓</button></div></div>`;
+      <div class="lcar ${x.ok?'ok':''}" data-x="${i}"><div class="lcf">${sp.f.map(([k,lab])=>`<label><span>${esc(lab)}</span><input class="numin" data-k="${k}" inputmode="decimal" value="${esc(x.f[k]??'')}" placeholder="${esc(has(x.pf[k])?x.pf[k]:'–')}" oninput="lsSync();lsEst(${i})"></label>`).join('')}</div>
+      ${(sp.chips||[]).map(([k,def,opts])=>`<div class="mchips lcc">${opts.map(([v,l])=>`<button class="mchip ${(x.f[k]||def)===v?'on':''}" onclick="lsSync();L().active.ex[${i}].f.${k}='${v}';saveStore();lsRender()">${l}</button>`).join('')}</div>`).join('')}
+      <div class="lcfoot"><span class="lest" id="lest${i}"></span><button class="lok" onclick="lsCarDone(${i})" aria-label="Done">✓</button></div></div></div>`; }
     return `<div class="lsx"><div class="lsx1"><b>${esc(x.n)}</b><button onclick="lsSync();L().active.ex.splice(${i},1);saveStore();lsRender()" aria-label="Remove exercise">✕</button></div>
-      <span class="llast">${x.reps?`Target ${esc(x.reps)} reps${x.rest?` · rest ${x.rest}s`:''} · `:''}${last?`Last: ${esc(fmtSets(last.sets))}`:'First time: no numbers yet'}</span>${overloadHint(x)}${x.note?`<em class="lnoteex">${esc(x.note)}</em>`:''}
+      <span class="llast">${x.reps?`Target ${esc(x.reps)} reps${x.rest?` · rest ${x.rest}s`:''} · `:''}${last&&last.sets?`Last: ${esc(fmtSets(last.sets))}`:'First time: no numbers yet'}</span>${overloadHint(x)}${x.note?`<em class="lnoteex">${esc(x.note)}</em>`:''}
       <div class="lsh"><span>Set</span><span>${u}</span><span>Reps</span><span></span></div>
-      ${x.sets.map((s,k)=>`<div class="lset ${s.ok?'ok':''}" data-x="${i}" data-s="${k}"><span>${k+1}</span><input class="numin lw" inputmode="decimal" value="${esc(s.w)}" placeholder="–" onchange="lsSync()"><input class="numin lr" inputmode="numeric" value="${esc(s.r)}" placeholder="–" onchange="lsSync()"><button class="lok" onclick="lsDone(${i},${k})" aria-label="Set done">✓</button></div>`).join('')}
+      ${x.sets.map((s,k)=>`<div class="lset ${s.ok?'ok':''}" data-x="${i}" data-s="${k}"><span>${k+1}</span><input class="numin lw" inputmode="decimal" value="${esc(s.w)}" placeholder="${esc(has(s.pw)?s.pw:'–')}" onchange="lsSync()"><input class="numin lr" inputmode="numeric" value="${esc(s.r)}" placeholder="${esc(has(s.pr)?s.pr:'–')}" onchange="lsSync()"><button class="lok" onclick="lsDone(${i},${k})" aria-label="Set done">✓</button></div>`).join('')}
       <div class="lsadd"><button onclick="lsAddSet(${i})">+ Add set</button>${x.sets.length>1?`<button onclick="lsSync();L().active.ex[${i}].sets.pop();saveStore();lsRender()">− Remove set</button>`:''}</div></div>`; }).join('')
     +`<button class="logbtn addex" onclick="lsAddEx()">+ Add exercise</button><button class="ldiscard" onclick="discardSession()">Discard workout</button>`;
+  a.ex.forEach((x,i)=>{ if(x.cardio) lsEst(i); });
 }
-function lsDone(i,k){ lsSync(); const s=L().active.ex[i].sets[k]; if(!s.ok&&!(parseFloat(s.r)>0)){ toast('Enter your reps first'); return; } s.ok=!s.ok; saveStore(); lsRender();
+// ✓ on a row you didn't type in keeps last time's (greyed) numbers
+function lsDone(i,k){ lsSync(); const s=L().active.ex[i].sets[k];
+  if(!s.ok){ if(!has(s.r)&&has(s.pr)) s.r=String(s.pr); if(!has(s.w)&&has(s.pw)) s.w=String(s.pw); if(!(parseFloat(s.r)>0)){ toast('Enter your reps first'); return; } }
+  s.ok=!s.ok; saveStore(); lsRender();
   const x=L().active.ex[i]; if(s.ok&&x.rest) toast(`Nice. Rest ${x.rest>=60?Math.round(x.rest/6)/10+' min':x.rest+'s'}`); }
-function lsCarDone(i){ lsSync(); const x=L().active.ex[i]; if(!x.ok&&!(parseFloat(x.min)>0)){ toast('Enter your minutes first'); return; } x.ok=!x.ok; saveStore(); lsRender(); }
-function lsAddSet(i){ lsSync(); const x=L().active.ex[i], p=x.sets[x.sets.length-1]; x.sets.push({r:p?p.r:'',w:p?p.w:'',ok:false}); saveStore(); lsRender(); }
+function lsCarDone(i){ lsSync(); const x=L().active.ex[i];
+  if(!x.ok){ Object.keys(x.pf).forEach(k=>{ if(!has(x.f[k])&&has(x.pf[k])) x.f[k]=String(x.pf[k]); }); if(!(parseFloat(x.f.min)>0)){ toast('Enter your minutes first'); return; } }
+  x.ok=!x.ok; saveStore(); lsRender(); }
+function lsAddSet(i){ lsSync(); const x=L().active.ex[i], p=x.sets[x.sets.length-1];
+  x.sets.push({r:'',w:'',pr:p?(has(p.r)?p.r:p.pr):'',pw:p?(has(p.w)?p.w:p.pw):'',ok:false}); saveStore(); lsRender(); }
 function lsAddEx(){ lsSync(); const a=L().active; closeForm();
   setTimeout(()=>{ wd={id:'_s',n:a.n,gym:a.gym,ex:[],view:'pick',q:''};
     openForm({title:'Add exercise',sub:gymOf(a.gym).n,saveLabel:'Add to workout',body:'<div id="weBody"></div>',onOpen:weRender,
@@ -2300,25 +2365,25 @@ function discardSession(){ if(!confirm('Discard this workout? Nothing from it wi
 function finishSession(){
   const l=L(), a=l.active; if(!a) return;
   const done=a.ex.filter(x=>!x.cardio).map(x=>({e:x.e,n:x.n,sets:x.sets.filter(s=>parseFloat(s.r)>0).map(s=>[Math.round(parseFloat(s.r)),Math.round((parseFloat(s.w)||0)*10)/10])})).filter(x=>x.sets.length);
-  const cardio=a.ex.filter(x=>x.cardio&&parseFloat(x.min)>0).map(x=>({e:x.e,n:x.n,cardio:1,min:Math.round(parseFloat(x.min)*10)/10,dist:parseFloat(x.dist)>0?Math.round(parseFloat(x.dist)*100)/100:0,sets:[]}));
+  const cardio=a.ex.filter(x=>x.cardio).map(x=>{ const f={}; Object.keys(x.f).forEach(k=>{ if(has(x.f[k])) f[k]=x.f[k]; }); const c=cardioCalc(x.e,f);
+    return c.min>0?{e:x.e,n:x.n,cardio:1,f,min:c.min,c,sets:[]}:null; }).filter(Boolean);
   if(!done.length&&!cardio.length){ if(confirm('Nothing entered yet (no sets with reps, no cardio minutes). Discard this workout?')){ l.active=null; saveStore(); renderLift(); return; } return false; }
   const d=todayISO(), min=Math.max(1,Math.round((Date.now()-a.t0)/60000));
   done.forEach(x=>{ l.last[x.e]={d,sets:x.sets}; });            // overwrite: next session starts from these numbers
-  cardio.forEach(x=>{ l.last[x.e]={d,cardio:1,min:x.min,dist:x.dist}; });
-  l.sessions.unshift({id:a.id,d,wid:a.wid,n:a.n,gym:a.gym,min,ex:done.concat(cardio)}); l.sessions=l.sessions.slice(0,40);
+  cardio.forEach(x=>{ l.last[x.e]={d,cardio:1,f:x.f}; });
+  l.sessions.unshift({id:a.id,d,wid:a.wid,n:a.n,gym:a.gym,min,ex:done.concat(cardio.map(({c,...x})=>x))}); l.sessions=l.sessions.slice(0,40);
   const w=a.wid&&l.workouts.find(x=>x.id===a.wid); if(w) w.done=d;
   l.active=null;
-  // log it in the diary as exercise too: each cardio piece with its own activity, the rest of the time as Weightlifting
+  // diary: each cardio piece as its own activity, the lifting as Weightlifting with a sets/reps-based estimate
   const lb=latestWeight(), gname=gymOf(a.gym).short, gplace=PLACES[gname]?gname:'';
-  if(lb){ const day=dayRec(d), recs=[]; let cmin=0;
-    cardio.forEach(x=>{ const act=cardioAct(x.e,x.min,x.dist), m=Math.round(x.min); cmin+=m;
-      recs.push({id:uid(),act,place:x.e==='swim'&&a.gym==='mcc'?'McComas Pool':gplace,min:m,cal:kcalFor(ACT_FLAT[act],m,lb),at:Date.now(),lift:a.id}); });
-    const lmin=done.length?Math.max(5,min-cmin):0;
-    if(lmin) recs.unshift({id:uid(),act:'Weightlifting',place:gplace,min:lmin,cal:kcalFor(ACT_FLAT['Weightlifting'],lmin,lb),at:Date.now(),lift:a.id});
+  const cmin=cardio.reduce((t,x)=>t+x.c.min,0), lmin=done.length?Math.max(5,Math.round(min-cmin)):0, lift=liftBurn(done,lmin);
+  if(lb){ const day=dayRec(d), recs=[];
+    if(lmin) recs.push({id:uid(),act:'Weightlifting',place:gplace,min:lmin,cal:lift.kcal,detail:`${lift.sets} sets · ${lift.reps} reps`,at:Date.now(),lift:a.id});
+    cardio.forEach(x=>recs.push({id:uid(),act:x.c.act,place:x.e==='swim'&&a.gym==='mcc'?'McComas Pool':gplace,min:Math.round(x.c.min),cal:x.c.kcal,detail:x.c.detail,at:Date.now(),lift:a.id}));
     day.exercise=(day.exercise||[]).concat(recs); }
   saveStore(); refreshLog(); renderLift(); clearInterval(sessTimer);
-  const sets=done.reduce((s,x)=>s+x.sets.length,0), cm=cardio.reduce((s,x)=>s+x.min,0), nx=done.length+cardio.length;
-  toast(`Saved · ${[sets?`${sets} sets`:'',cm?`${Math.round(cm)} min cardio`:''].filter(Boolean).join(' + ')}${lb?' · in diary':''}`);
+  const total=lift.kcal+cardio.reduce((t,x)=>t+x.c.kcal,0), cm=Math.round(cmin);
+  toast(`Saved · ${[lift.sets?`${lift.sets} sets`:'',cm?`${cm} min cardio`:''].filter(Boolean).join(' + ')}${lb&&total?` · ≈ ${fmtN(total)} cal`:''}`);
 }
 
 // ---------- weight ----------
