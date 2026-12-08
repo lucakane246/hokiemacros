@@ -26,7 +26,7 @@ jobs:
   build:
     needs: check
     if: needs.check.outputs.ready == 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     defaults:
       run:
         working-directory: ios-app
@@ -42,9 +42,10 @@ jobs:
       - name: Pick Xcode
         run: |
           ls -d /Applications/Xcode_*.app
-          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
-          [ -n "$X" ] || X=$(ls -d /Applications/Xcode_2[6-9]*.app | sort -V | tail -1)
-          [ -n "$X" ] || { echo "::error::No Xcode 26 on this runner"; exit 1; }
+          # Apple requires the iOS 27 SDK (Xcode 27+) for uploads from April 2027
+          X=$(ls -d /Applications/Xcode_2[7-9]*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          [ -n "$X" ] || { X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1); echo "::warning::No Xcode 27 on this runner, using $X"; }
+          [ -n "$X" ] || { echo "::error::No Xcode 26+ on this runner"; exit 1; }
           sudo xcode-select -s "$X" && xcodebuild -version
       - name: Install Capacitor
         run: npm install --no-audit --no-fund
@@ -57,13 +58,17 @@ jobs:
       - name: Create the iOS project
         run: |
           npx cap add ios
+          # minimum iOS 15 (Apple requires 15.0+ for uploads from April 2027)
+          sed -i '' -E "s/^platform :ios, '[0-9.]+'/platform :ios, '15.0'/" ios/App/Podfile
+          sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          grep -m1 "platform :ios" ios/App/Podfile; grep -c "IPHONEOS_DEPLOYMENT_TARGET = 15.0" ios/App/App.xcodeproj/project.pbxproj
           npx capacitor-assets generate --ios --iconBackgroundColor '#110b0e' --splashBackgroundColor '#110b0e'
           npx cap sync ios
       - name: App settings
         run: |
           P=ios/App/App/Info.plist
           B=/usr/libexec/PlistBuddy
-          $B -c "Set :CFBundleShortVersionString 1.0.2" $P
+          $B -c "Set :CFBundleShortVersionString 1.0.3" $P
           $B -c "Set :CFBundleVersion ${{ github.run_number }}" $P
           $B -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
           $B -c "Add :NSLocationWhenInUseUsageDescription string 'Shows where you are on the campus map and how long it takes to walk to dining halls, gyms and restaurants.'" $P
@@ -93,7 +98,7 @@ jobs:
           gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
           ruby ../scripts/ios_native.rb
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" ios/App/HokieWidget/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.2" ios/App/HokieWidget/Info.plist || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 1.0.2" ios/App/HokieWidget/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.3" ios/App/HokieWidget/Info.plist || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 1.0.3" ios/App/HokieWidget/Info.plist
       - name: API key
         run: |
           mkdir -p ~/private_keys
