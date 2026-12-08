@@ -1,5 +1,5 @@
 // Gobble service worker: works offline, stays fresh online.
-const V = 'hm-v1';
+const V = 'hm-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png', './campus-clean.webp'];
 
 self.addEventListener('install', e => {
