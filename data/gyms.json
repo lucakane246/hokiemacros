@@ -1,5 +1,5 @@
 {
- "note": "Equipment lists per gym. placeholder:true = starter list of common exercises until the real equipment list is added. Exercise ids must stay stable once real lists exist, because saved workouts and last-session numbers point at them.",
+ "note": "Equipment lists per gym. placeholder:true = starter list of common exercises until the real equipment list is added. Exercise ids must stay stable once real lists exist, because saved workouts and last-session numbers point at them. t:\"cardio\" exercises are logged as minutes + optional distance (u = distance unit) instead of sets x reps.",
  "gyms": [
   {
    "id": "war",
@@ -305,6 +305,29 @@
        "id": "russian-twist",
        "n": "Russian twist",
        "t": "bodyweight"
+      }
+     ]
+    },
+    {
+     "n": "Cardio",
+     "ex": [
+      {
+       "id": "treadmill",
+       "n": "Treadmill",
+       "t": "cardio",
+       "u": "mi"
+      },
+      {
+       "id": "stairmaster",
+       "n": "StairMaster",
+       "t": "cardio",
+       "u": "floors"
+      },
+      {
+       "id": "stationary-bike",
+       "n": "Cycle (stationary bike)",
+       "t": "cardio",
+       "u": "mi"
       }
      ]
     }
@@ -616,6 +639,35 @@
        "t": "bodyweight"
       }
      ]
+    },
+    {
+     "n": "Cardio",
+     "ex": [
+      {
+       "id": "treadmill",
+       "n": "Treadmill",
+       "t": "cardio",
+       "u": "mi"
+      },
+      {
+       "id": "stairmaster",
+       "n": "StairMaster",
+       "t": "cardio",
+       "u": "floors"
+      },
+      {
+       "id": "stationary-bike",
+       "n": "Cycle (stationary bike)",
+       "t": "cardio",
+       "u": "mi"
+      },
+      {
+       "id": "swim",
+       "n": "Swim laps",
+       "t": "cardio",
+       "u": "yd"
+      }
+     ]
     }
    ]
   },
@@ -922,6 +974,29 @@
        "id": "russian-twist",
        "n": "Russian twist",
        "t": "bodyweight"
+      }
+     ]
+    },
+    {
+     "n": "Cardio",
+     "ex": [
+      {
+       "id": "treadmill",
+       "n": "Treadmill",
+       "t": "cardio",
+       "u": "mi"
+      },
+      {
+       "id": "stairmaster",
+       "n": "StairMaster",
+       "t": "cardio",
+       "u": "floors"
+      },
+      {
+       "id": "stationary-bike",
+       "n": "Cycle (stationary bike)",
+       "t": "cardio",
+       "u": "mi"
       }
      ]
     }
