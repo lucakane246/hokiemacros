@@ -93,6 +93,7 @@ jobs:
           gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
           ruby ../scripts/ios_native.rb
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" ios/App/HokieWidget/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.2" ios/App/HokieWidget/Info.plist || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 1.0.2" ios/App/HokieWidget/Info.plist
       - name: API key
         run: |
           mkdir -p ~/private_keys
