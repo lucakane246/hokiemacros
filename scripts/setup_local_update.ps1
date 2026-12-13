@@ -27,6 +27,16 @@ $logon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName 'Gobble dining update' -Action $action -Trigger $every4h,$logon -Settings $settings -Description 'Updates Gobble VT dining menus/hours and pushes to GitHub (needs VT Wi-Fi or VPN).' -Force | Out-Null
 
+# desktop button: double-click to update right now
+$lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Update Gobble menus.lnk'
+$ws = New-Object -ComObject WScript.Shell; $sc = $ws.CreateShortcut($lnk)
+$sc.TargetPath = 'powershell.exe'
+$sc.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$dir\scripts\local_update.ps1`" -Show"
+$sc.WorkingDirectory = $dir; $sc.Description = 'Pull today''s VT dining menus into Gobble'
+$ico = Join-Path $dir 'scripts\gobble.ico'; if (Test-Path $ico) { $sc.IconLocation = $ico }
+$sc.Save()
+Write-Host "Added a desktop shortcut: $lnk"
+
 Write-Host 'Scheduled "Gobble dining update" (every 4 hours and at sign-in). Running it once now...'
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$dir\scripts\local_update.ps1"
 Get-Content (Join-Path $dir 'local_update.log') -Tail 6
