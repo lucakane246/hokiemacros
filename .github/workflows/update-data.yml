@@ -1,14 +1,11 @@
 name: Update dining data
 
+# Since Dec 2026 VT's menu system only answers on VT Wi-Fi/VPN and its hours API blocks
+# GitHub's servers, so the scheduled update runs on Luca's PC instead
+# (scripts/local_update.ps1, set up with scripts/setup_local_update.ps1).
+# This workflow is kept for a manual try from the Actions tab.
 on:
-  schedule:
-    - cron: "17 9 * * *"    # 4:17 AM Eastern (5:17 AM in summer) - menus for the day
-    - cron: "47 15 * * *"   # 10:47 AM Eastern - picks up same-day hour changes
   workflow_dispatch:         # "Run workflow" button on the Actions tab
-  push:
-    paths:
-      - "scripts/update_data.py"
-      - ".github/workflows/update-data.yml"
 
 permissions:
   contents: write

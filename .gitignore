@@ -6,3 +6,4 @@ android-app/node_modules/
 *.jks
 ios-app/ios/
 ios-app/node_modules/
+local_update.log
