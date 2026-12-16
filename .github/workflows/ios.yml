@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['ios-app/**', '.github/workflows/ios.yml', 'scripts/ios_native.rb', 'scripts/revoke_dev_certs.rb', 'index.html', 'icons/**', 'campus*', 't1/**', 't2/**', 'o1/**', 'o2/**', 'data/foods.json', 'data/walk.json', 'data/outer.json']
+    paths: ['ios-app/**', '.github/workflows/ios.yml', 'scripts/ios_native.rb', 'scripts/revoke_dev_certs.rb', 'index.html', 'icons/**', 'campus*', 't1/**', 't2/**', 'o0.webp', 'o1/**', 'o2/**', 'data/foods.json', 'data/walk.json', 'data/outer.json']
 
 permissions:
   contents: write
@@ -52,7 +52,7 @@ jobs:
       - name: Bundle the app's files
         run: |
           rm -rf www && mkdir www
-          cp ../index.html ../manifest.webmanifest ../campus-sat.webp ../campus-clean.webp www/
+          cp ../index.html ../manifest.webmanifest ../campus-sat.webp ../campus-clean.webp ../o0.webp www/
           cp -r ../data ../icons ../t1 ../t2 ../o1 ../o2 www/
           du -sh www
       - name: Create the iOS project
