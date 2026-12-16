@@ -786,7 +786,7 @@ button:active:not(:disabled),[onclick]:active:not(.page):not(section):not(.row):
 nav .tab:active svg{transform:scale(.84)}nav .tab svg{transition:transform .16s cubic-bezier(.3,.7,.4,1.6)}
 nav .tab.on svg{animation:tabpop .32s cubic-bezier(.3,.7,.4,1.6)}@keyframes tabpop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){button,[onclick]{transition:none}nav .tab.on svg{animation:none}}
-body:not(.night) .hallsSec{display:none}
+.hallsSec{display:none}
 /* Today: calories + macros lead; meals, steps and exercise sit quieter below */
 #v-today .section-h.quiet{margin:28px 6px 8px}
 #v-today .section-h.quiet h2{font-size:13px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
@@ -828,36 +828,36 @@ body:not(.night) .hallsSec{display:none}
 </style>
 <style id="themes">
 /* ===== day look: flat and calm (night mode keeps its own look) ===== */
-body[data-theme]:not(.night){--r-lg:18px;--r-md:14px}
-body[data-theme]:not(.night) .page::before{display:none}
-body[data-theme]:not(.night) .page{background:var(--bg)}
-body[data-theme]:not(.night) .title{font-size:32px;font-weight:700;letter-spacing:-.8px}
-body[data-theme]:not(.night) .section-h h2,body[data-theme]:not(.night) .menuhead h2{font-weight:700}
-body[data-theme]:not(.night) .big{font-weight:700}
-body[data-theme]:not(.night) .mac .v,body[data-theme]:not(.night) .left-n b,body[data-theme]:not(.night) .mini-v{font-weight:700}
-body[data-theme]:not(.night) .card{border-color:var(--hair)}
-body[data-theme]:not(.night) .fill{background:var(--orange)}
-body[data-theme]:not(.night) .fill.over{background:var(--fat)}
-body[data-theme]:not(.night) .primary,body[data-theme]:not(.night) .ibtn,body[data-theme]:not(.night) .satbtn.on,body[data-theme]:not(.night) .locbtn.follow,body[data-theme]:not(.night) .setup .sq{background:var(--orange);color:var(--on-acc);box-shadow:none}
-body[data-theme]:not(.night) .fab{background:var(--orange);color:var(--on-acc);box-shadow:0 0 0 5px var(--bg);width:54px;height:54px}
-body[data-theme]:not(.night) .avatar{background:var(--surface-3);color:var(--text);box-shadow:none}
-body[data-theme]:not(.night) .navbar.show,body[data-theme]:not(.night) nav{background:var(--bar)}
-body[data-theme]:not(.night) nav .tab{color:var(--faint)}
-body[data-theme]:not(.night) nav .tab.on{color:var(--text)}
-body[data-theme]:not(.night) .hallcard{background:var(--surface)!important}
-body[data-theme]:not(.night) .hallcard .art,body[data-theme]:not(.night) .hallcard::after{display:none}
-body[data-theme]:not(.night) .hallcard p{color:var(--muted)}
-body[data-theme]:not(.night) .hallcard .tag{background:var(--surface-2);backdrop-filter:none;-webkit-backdrop-filter:none}
-body[data-theme]:not(.night) .rec{background:var(--hair-2)}
-body[data-theme]:not(.night) .recmain,body[data-theme]:not(.night) .doorstrip,body[data-theme]:not(.night) .setup,body[data-theme]:not(.night) .ghero{background:var(--surface)}
-body[data-theme]:not(.night) .logbtn,body[data-theme]:not(.night) .plus{background:var(--acc-soft);color:var(--acc-ink)}
-body[data-theme]:not(.night) .plus.done{background:var(--orange);color:var(--on-acc)}
-body[data-theme]:not(.night) .link,body[data-theme]:not(.night) .add{color:var(--acc-ink)}
-body[data-theme]:not(.night) .chip.on{background:var(--text);color:var(--bg)}
-body[data-theme]:not(.night) .segment .thumb{box-shadow:none}
-body[data-theme]:not(.night) .ringd .fgc{stroke:var(--orange)}
-body[data-theme]:not(.night) .ringd .bgc,body[data-theme]:not(.night) .track{stroke:var(--hair-2);background:var(--hair-2)}
-body[data-theme]:not(.night) .scrim,body[data-theme]:not(.night) .dscrim,body[data-theme]:not(.night) .fscrim,body[data-theme]:not(.night) .ascrim{background:var(--scrim)}
+body[data-theme]{--r-lg:18px;--r-md:14px}
+body[data-theme] .page::before{display:none}
+body[data-theme] .page{background:var(--bg)}
+body[data-theme] .title{font-size:32px;font-weight:700;letter-spacing:-.8px}
+body[data-theme] .section-h h2,body[data-theme] .menuhead h2{font-weight:700}
+body[data-theme] .big{font-weight:700}
+body[data-theme] .mac .v,body[data-theme] .left-n b,body[data-theme] .mini-v{font-weight:700}
+body[data-theme] .card{border-color:var(--hair)}
+body[data-theme] .fill{background:var(--orange)}
+body[data-theme] .fill.over{background:var(--fat)}
+body[data-theme] .primary,body[data-theme] .ibtn,body[data-theme] .satbtn.on,body[data-theme] .locbtn.follow,body[data-theme] .setup .sq{background:var(--orange);color:var(--on-acc);box-shadow:none}
+body[data-theme] .fab{background:var(--orange);color:var(--on-acc);box-shadow:0 0 0 5px var(--bg);width:54px;height:54px}
+body[data-theme] .avatar{background:var(--surface-3);color:var(--text);box-shadow:none}
+body[data-theme] .navbar.show,body[data-theme] nav{background:var(--bar)}
+body[data-theme] nav .tab{color:var(--faint)}
+body[data-theme] nav .tab.on{color:var(--text)}
+body[data-theme] .hallcard{background:var(--surface)!important}
+body[data-theme] .hallcard .art,body[data-theme] .hallcard::after{display:none}
+body[data-theme] .hallcard p{color:var(--muted)}
+body[data-theme] .hallcard .tag{background:var(--surface-2);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-theme] .rec{background:var(--hair-2)}
+body[data-theme] .recmain,body[data-theme] .doorstrip,body[data-theme] .setup,body[data-theme] .ghero{background:var(--surface)}
+body[data-theme] .logbtn,body[data-theme] .plus{background:var(--acc-soft);color:var(--acc-ink)}
+body[data-theme] .plus.done{background:var(--orange);color:var(--on-acc)}
+body[data-theme] .link,body[data-theme] .add{color:var(--acc-ink)}
+body[data-theme] .chip.on{background:var(--text);color:var(--bg)}
+body[data-theme] .segment .thumb{box-shadow:none}
+body[data-theme] .ringd .fgc{stroke:var(--orange)}
+body[data-theme] .ringd .bgc,body[data-theme] .track{stroke:var(--hair-2);background:var(--hair-2)}
+body[data-theme] .scrim,body[data-theme] .dscrim,body[data-theme] .fscrim,body[data-theme] .ascrim{background:var(--scrim)}
 
 /* palettes */
 body[data-theme=graphite]:not(.night){
@@ -900,19 +900,34 @@ body[data-theme=cloud]:not(.night){
 body[data-theme=paper]:not(.night) .hallcard h3,body[data-theme=cloud]:not(.night) .hallcard h3{color:var(--text)}
 body[data-theme=paper]:not(.night) .streak b,body[data-theme=cloud]:not(.night) .streak b{color:#fff}
 body[data-theme=paper]:not(.night) .card,body[data-theme=cloud]:not(.night) .card{border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-body[data-theme]:not(.night) .logbtn.ghost{background:var(--surface);border:1px solid var(--hair-2);color:var(--text-2)}
-body[data-theme]:not(.night) .lnote{background:var(--surface-2);border-color:transparent}
-body[data-theme]:not(.night) nav{backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4)}
-body[data-theme]:not(.night) .pop{background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.25)}
-body[data-theme]:not(.night) .pop .hrs{background:var(--surface-2)}
-body[data-theme]:not(.night) .popmenu{background:var(--acc-soft);color:var(--acc-ink)}
-body[data-theme]:not(.night) .satbtn{background:var(--bar);color:var(--text-2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-body[data-theme]:not(.night) .locbtn.on{color:var(--acc-ink)}
-body[data-theme]:not(.night) .pin:not(.closed):not(.nfood):not(.nbar) svg path{fill:var(--orange)}
-body[data-theme]:not(.night) .pin.sel:not(.closed) svg path{fill:var(--orange-deep)}
-body[data-theme]:not(.night) .hallcard{height:112px}
-body[data-theme]:not(.night) #mealCards .mealcard{box-shadow:none;background:transparent;border-color:var(--hair)}
-body[data-theme]:not(.night) #v-today .quietduo .card{box-shadow:none;border-color:var(--hair-2);background:transparent}
+body[data-theme] .logbtn.ghost{background:var(--surface);border:1px solid var(--hair-2);color:var(--text-2)}
+body[data-theme] .lnote{background:var(--surface-2);border-color:transparent}
+body[data-theme] nav{backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4)}
+body[data-theme] .pop{background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+body[data-theme] .pop .hrs{background:var(--surface-2)}
+body[data-theme] .popmenu{background:var(--acc-soft);color:var(--acc-ink)}
+body[data-theme] .satbtn{background:var(--bar);color:var(--text-2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body[data-theme] .locbtn.on{color:var(--acc-ink)}
+body[data-theme] .pin:not(.closed):not(.nfood):not(.nbar) svg path{fill:var(--orange)}
+body[data-theme] .pin.sel:not(.closed) svg path{fill:var(--orange-deep)}
+body[data-theme] .hallcard{height:112px}
+body[data-theme] #mealCards .mealcard{box-shadow:none;background:transparent;border-color:var(--hair)}
+body[data-theme] #v-today .quietduo .card{box-shadow:none;border-color:var(--hair-2);background:transparent}
+
+body.night[data-theme] .page:not(#v-map){background:var(--bg)}
+body.night[data-theme] .nbuild{background:var(--surface);border-color:var(--hair-2);color:var(--text)}
+body.night[data-theme] .nbuild span{color:var(--muted);opacity:1}
+body.night[data-theme] .nbuild .ng{background:var(--acc-soft);color:var(--acc-ink)}
+body.night[data-theme] .nat{background:var(--acc-soft);border-color:transparent}
+/* night: same flat look on near-black with a soft violet accent */
+body.night[data-theme]{
+  --bg:#0C0B10; --bg-2:#111017; --surface:#16151D; --surface-2:#1F1D28; --surface-3:#2A2735;
+  --hair:rgba(255,255,255,.07); --hair-2:rgba(255,255,255,.12);
+  --text:#F3F1F8; --text-2:#C9C5D6; --muted:#8C879B; --faint:#5E5A6B;
+  --orange:#A98BFF; --orange-hi:#BBA3FF; --orange-deep:#8F6DF5; --acc:169,139,255;
+  --acc-soft:rgba(169,139,255,.14); --acc-ink:#BBA3FF; --on-acc:#120B24;
+  --bar:rgba(12,11,16,.84); --scrim:rgba(0,0,0,.6);
+}
 </style>
 </head>
 <body>
@@ -1250,7 +1265,6 @@ function enter(page){
   if(page.id==='v-today'){ animateWeek(); setMacros(); }
 }
 function go(v,force){
-  if(v==='dining'&&STORE.night&&!force) v='out';
   if(v===cur) { const p=$('v-'+v); p.scrollTo({top:0,behavior:'smooth'}); return; }
   const from=$('v-'+cur), to=$('v-'+v);
   const dir=ORDER.indexOf(v)>ORDER.indexOf(cur)?1:-1;
@@ -1259,7 +1273,7 @@ function go(v,force){
   to.classList.remove('leaving'); to.classList.add('active');
   setTimeout(()=>from.classList.remove('leaving','enter'),240);
   cur=v;
-  document.querySelectorAll('nav .tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='out'&&b.dataset.v==='dining')||(v==='diary'&&b.dataset.v==='today')));
+  document.querySelectorAll('nav .tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='out'&&b.dataset.v==='lift')||(v==='diary'&&b.dataset.v==='today')));
   navTitle.textContent=to.dataset.title||''; syncNavbar();
   enter(to);
   if(v==='out') renderOut();
@@ -3998,11 +4012,11 @@ function renderNightCards(){
 }
 
 // ---------- switching modes ----------
-const DAY_TAB=document.querySelector('nav .tab[data-v="dining"]').innerHTML;
+const DAY_TAB=document.querySelector('nav .tab[data-v="lift"]').innerHTML; // night mode: Out takes Workout's place; Dining stays
 const NIGHT_TAB=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="ic-fill" d="M5 4h14l-7 8z" fill="currentColor" stroke="none" fill-opacity=".25"/><path d="M5 4h14l-7 8zM12 12v8M8 20h8"/></svg>Out`;
 function applyNight(on){
   STORE.night=!!on; document.body.classList.toggle('night',!!on);
-  const tab=document.querySelector('nav .tab[data-v="dining"]'); tab.innerHTML=on?NIGHT_TAB:DAY_TAB;
+  const tab=document.querySelector('nav .tab[data-v="lift"]'); tab.innerHTML=on?NIGHT_TAB:DAY_TAB; tab.setAttribute('onclick',on?"go('out')":"go('lift')");
   applyTheme();
   if(!on) $('hallsH').textContent='Dining halls';
   setSpots(on?nightSpots():DAY_SPOTS);
