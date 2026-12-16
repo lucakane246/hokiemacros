@@ -1868,7 +1868,25 @@ const STORE_KEY='hokiemacros.v1';
 let STORE=(()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY))||{}}catch(e){return {}}})();
 STORE.days=STORE.days||{}; STORE.recent=STORE.recent||[];
 STORE.goals=Object.assign({cal:2200,p:110,c:275,f:73,water:8},STORE.goals||{});
-function saveStore(){ try{localStorage.setItem(STORE_KEY,JSON.stringify(STORE))}catch(e){ toast("Couldn't save. Is private browsing on?") } }
+function saveStore(){ try{localStorage.setItem(STORE_KEY,JSON.stringify(STORE))}catch(e){ toast("Couldn't save. Is private browsing on?") } backupStore(); }
+// ---- safety copy on the phone itself ----
+// App Store updates keep localStorage (same app, same capacitor://localhost origin), but iOS is allowed to clear
+// web storage (e.g. when the phone is nearly full). So the iPhone app also keeps the whole STORE in
+// Documents/gobble-backup.json (included in the phone's iCloud/computer backups) and restores from it if
+// localStorage ever comes back empty.
+const BK_FILE='gobble-backup.json';
+const nativeFS=()=>{ const c=window.Capacitor; return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.Filesystem?c.Plugins.Filesystem:null; };
+let bkTimer=0;
+function backupStore(now){ const F=nativeFS(); if(!F) return; clearTimeout(bkTimer);
+  const go=()=>F.writeFile({path:BK_FILE,directory:'DOCUMENTS',encoding:'utf8',data:JSON.stringify({app:'Gobble',t:Date.now(),data:STORE})}).catch(()=>{});
+  if(now) return go(); bkTimer=setTimeout(go,1200); }
+(async()=>{ const F=nativeFS(); if(!F) return;
+  const hasLocal=(()=>{ try{ return !!localStorage.getItem(STORE_KEY); }catch(e){ return false; } })();
+  if(hasLocal){ backupStore(true); return; }            // normal case: refresh the copy at launch
+  try{ if(sessionStorage.getItem('hm.restored')) return; }catch(e){}
+  try{ const r=await F.readFile({path:BK_FILE,directory:'DOCUMENTS',encoding:'utf8'}); const j=JSON.parse(r.data);
+    if(j&&j.data&&j.data.days){ try{ sessionStorage.setItem('hm.restored','1'); }catch(e){}
+      localStorage.setItem(STORE_KEY,JSON.stringify(j.data)); location.reload(); } }catch(e){ /* no copy yet */ } })();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const dayRec=d=>STORE.days[d]||(STORE.days[d]={meals:{},water:0});
 const entriesOf=(d,m)=>((STORE.days[d]||{}).meals||{})[m]||[];
@@ -3034,13 +3052,14 @@ async function importData(file){
     const n=Object.keys(d.days).length;
     closeForm(); setTimeout(()=>openForm({title:'Restore backup?',sub:`${n} day${n===1?'':'s'} of logs`,saveLabel:'Replace my data',
       body:`<p class="fnote" style="font-size:14px">Everything on this phone will be replaced by the backup from ${esc((j.exported||'').slice(0,10)||'that file')}.</p>`,
-      onSave:()=>{ localStorage.setItem(STORE_KEY,JSON.stringify(d)); location.reload(); }}),380);
+      onSave:async()=>{ localStorage.setItem(STORE_KEY,JSON.stringify(d)); STORE=d; await backupStore(true); location.reload(); }}),380);
   }catch(e){ toast('That file isn’t a Gobble backup'); }
 }
 function eraseAll(){
   closeForm(); setTimeout(()=>openForm({title:'Erase everything?',sub:'This can’t be undone',saveLabel:'Erase all data',
     body:`<p class="fnote" style="font-size:14px">Your diary, goals, weights, custom foods and meals will be deleted from this phone. Back up first if you might want them.</p>`,
-    onSave:()=>{ localStorage.removeItem(STORE_KEY); location.reload(); }}),380);
+    onSave:async()=>{ const F=nativeFS(); if(F){ try{ await F.deleteFile({path:BK_FILE,directory:'DOCUMENTS'}); }catch(e){} }
+      localStorage.removeItem(STORE_KEY); location.reload(); }}),380);
 }
 
 // ---------- Today: dining hall cards ----------
