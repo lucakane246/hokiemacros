@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html') || url.pathname.endsWith('dining.json')) return e.respondWith(networkFirst(req));
-    if (/\/(t1|t2|icons)\/|\.(webp|jpg|png)$/.test(url.pathname) || url.pathname.endsWith('walk.json')) return e.respondWith(cacheFirst(req));
+    if (/\/(t1|t2|o1|o2|icons)\/|\.(webp|jpg|png)$/.test(url.pathname) || url.pathname.endsWith('walk.json')) return e.respondWith(cacheFirst(req));
     return e.respondWith(staleWhileRevalidate(req));
   }
   if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return e.respondWith(staleWhileRevalidate(req));
