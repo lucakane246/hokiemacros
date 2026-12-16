@@ -193,7 +193,11 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 .food .mm span{font-size:11px;font-weight:700;padding:3px 7px;border-radius:7px;background:var(--surface-2);color:var(--text-2)}
 .food .mm span b{font-weight:800;margin-right:3px}
 .plus{margin-left:auto;width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:rgba(var(--acc),.14);color:var(--orange-hi);transition:transform .35s var(--spring),background .3s,color .3s}
-.plus.done{background:var(--orange);color:#fff;transform:rotate(360deg) scale(1.05)}
+.plus.done{background:var(--orange);color:#fff;transform:scale(1.08)}
+.plus{position:relative}.plus svg{transition:transform .2s}.plus.done svg{transform:rotate(45deg) scale(0)}
+.plus.done::after{content:"";position:absolute;width:12px;height:7px;border-left:2.6px solid currentColor;border-bottom:2.6px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
+.plus.busy{opacity:.5}
+.food.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}.food.tap:active{background:var(--hair)}
 .list0{padding:0}
 .note{font-size:12px;color:var(--faint);text-align:center;margin:18px 20px 0;line-height:1.5}
 
@@ -1543,10 +1547,10 @@ const xRests=h=>(VENUES&&VENUES.halls&&VENUES.halls[h])||[];
 function xRow(it,ri,si,ii,h){ const H=h?`,'${h}'`:'';
   if(!it.k&&it.sz){ const z=it.sz.find(z=>z.l===it.szd)||it.sz[0]; if(z&&z.k) it={...it,k:z.k,szl:z.l}; }
   const opts=it.build?it.build.reduce((n,g)=>n+g.o.length,0):0, fid=it.fs?[].concat(it.fs).join('_'):'';
-  return `<div class="food xfood"><div><div class="nm">${esc(it.n)}</div>${it.d?`<div class="xd">${esc(it.d)}</div>`:''}${it.sz?`<div class="xd">${esc(it.sz.map(z=>z.l).join(' · '))}</div>`:''}${it.k&&(it.est||it.note)?`<div class="xd">${esc(it.est||it.note)}</div>`:''}
+  return `<div class="food xfood tap" onclick="openXItem(${ri},${si},${ii}${H})"><div><div class="nm">${esc(it.n)}</div>${it.d?`<div class="xd">${esc(it.d)}</div>`:''}${it.sz?`<div class="xd">${esc(it.sz.map(z=>z.l).join(' · '))}</div>`:''}${it.k&&(it.est||it.note)?`<div class="xd">${esc(it.est||it.note)}</div>`:''}
     <div class="kc">${it.price!=null?`<span class="pr">${money(it.price)}</span> · `:''}${it.k?`<span class="xn">${it.est?'≈':''}<b>${fmtN(it.k.cal)}</b> cal${it.szl?` (${esc(it.szl)})`:''} · ${Math.round(it.k.p)}P ${Math.round(it.k.c)}C ${Math.round(it.k.f)}F</span>`:fid?`<span class="xn" data-fs="${fid}">…</span>`:it.build&&it.build.every(g=>g.o.every(o=>o.k))?`<span class="xn"><b>${fmtN(xsum([...(it.base?[it.base.k]:[]),...it.build.filter(g=>g.req).map(g=>g.o[0].k)]).cal)}</b> cal basic · adds up as you build</span>`:`<span class="soon">Nutrition coming soon</span>`}</div>
-    ${it.build?`<button class="xbuild" onclick="openXItem(${ri},${si},${ii}${H})">Build your own · ${it.build.length} steps, ${opts} choices ›</button>`:''}</div>
-    <button class="plus" onclick="openXItem(${ri},${si},${ii}${H})" aria-label="Log ${esc(it.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+    ${it.build?`<button class="xbuild" onclick="event.stopPropagation();openXItem(${ri},${si},${ii}${H})">Build your own · ${it.build.length} steps, ${opts} choices ›</button>`:''}</div>
+    <button class="plus" onclick="event.stopPropagation();menuQuickAdd(this,null,[${ri},${si},${ii}${H}])" aria-label="Quick add ${esc(it.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
 }
 // FatSecret nutrition for hand-entered restaurant items: only the food IDs are stored in venues.json;
 // the numbers are fetched live through the proxy (and kept in memory for this visit only).
@@ -1698,8 +1702,8 @@ function foodRow(id){
   const x=DATA.items[id]; if(!x) return ''; const bad=conflicts(x.t,x.a);
   const tag=(x.t||[]).includes('vegan')?'<span class="vtag">Vegan</span>':(x.t||[]).includes('vegetarian')?'<span class="vtag">Vegetarian</span>':'';
   const nut=x.cal!=null?`<div class="mm"><span><b style="color:var(--protein)">P</b>${x.p??'–'}g</span><span><b style="color:var(--carb)">C</b>${x.c??'–'}g</span><span><b style="color:var(--fat)">F</b>${x.f??'–'}g</span>${tag}</div>`:(tag?`<div class="mm">${tag}</div>`:'');
-  return `<div class="food${bad.length?' nomatch':''}"><div><div class="nm">${esc(vtName(x))}</div>${bad.length?`<div class="badl">${esc(bad.join(' · '))}</div>`:''}<div class="kc">${x.cal!=null?x.cal+' cal · ':''}${esc(x.z?x.z.map(z=>z[0]).join(' · '):x.s)}${(()=>{const pr=!AYCE.has(hall)&&priceOf(hall,id);return pr?` · <span class="pr">${money(pr.p)}</span>`:''})()}</div>${nut}</div>
-    <button class="plus" data-id="${id}" onclick="openDiningItem('${id}')" aria-label="Add ${esc(x.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+  return `<div class="food tap${bad.length?' nomatch':''}" onclick="openDiningItem('${id}')"><div><div class="nm">${esc(vtName(x))}</div>${bad.length?`<div class="badl">${esc(bad.join(' · '))}</div>`:''}<div class="kc">${x.cal!=null?x.cal+' cal · ':''}${esc(x.z?x.z.map(z=>z[0]).join(' · '):x.s)}${(()=>{const pr=!AYCE.has(hall)&&priceOf(hall,id);return pr?` · <span class="pr">${money(pr.p)}</span>`:''})()}</div>${nut}</div>
+    <button class="plus" data-id="${id}" onclick="event.stopPropagation();menuQuickAdd(this,'${id}')" aria-label="Quick add ${esc(x.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
 }
 function renderMenu(){
   const st=statusOf([{key:hall}]);
@@ -1967,11 +1971,30 @@ function quickDone(btn,label,meal,n){
 
 // ---------- food detail ----------
 function openDetail(i){ const x=lastResults[i]; if(x.items) return openMealLog(x.id); if(x.vr){ const [ri,si,ii,h]=x.venue; return openXItem(ri,si,ii,h); } if(x.fsBrief) return openFsFood(x); showDetail(x); }
-function openDiningItem(id,h){
-  const x=DATA.items[id]; if(!x) return; h=h||hall;
+function diningFood(id,h){
+  const x=DATA.items[id]; if(!x) return null; h=h||hall;
   // always tie the item to the hall it was opened from (the same dish can be on several menus)
   const base=diningIndex().find(d=>d.id===id)||{id,n:vtName(x),station:'',k:vtK(x),serving:x.s,vt:1,tags:x.t||[],al:x.a||'',...vtSizes(x)};
-  const f={...base,hall:h,b:VENUE[h]||base.b,station:base.hall===h?base.station:''};
+  return {...base,hall:h,b:VENUE[h]||base.b,station:base.hall===h?base.station:''};
+}
+// the + on a menu row: log the usual serving (last one you used, else the default) to the current meal, like MyFitnessPal
+async function menuQuickAdd(btn,id,xr){
+  if(btn.classList.contains('busy')) return;
+  let f;
+  if(id){ f=diningFood(id); }
+  else { const [ri,si,ii,h]=xr, r=xRests(h||hall)[ri], it=r&&r.sections[si].items[ii]; if(!it) return;
+    if(it.build||!(it.k||it.fs||(it.sz&&it.sz.some(z=>z.k)))) return openXItem(ri,si,ii,h);   // needs choices: open the sheet
+    btn.classList.add('busy'); f=await xFood(r,si,ri,ii); btn.classList.remove('busy');
+    if(!f) return toast('Couldn’t load nutrition. Check your connection.'); }
+  if(!f) return;
+  const date=todayISO(), meal=mealNow(), ls=lastServOf(f), serv=ls?ls.serv:defaultServing(f), qty=ls?ls.qty:1;
+  addEntry(date,meal,f,serv,qty);
+  btn.classList.add('done'); setTimeout(()=>btn.classList.remove('done'),1300);
+  const list=dayRec(date).meals[meal]||[], added=list.slice(-1).map(e=>e.id);
+  undoToast(`Added ${f.n} · ${fmtN(per(f,serv,qty).cal||0)} cal to ${meal}`,()=>{ for(const e of added) deleteEntry(e,true); });
+}
+function openDiningItem(id,h){
+  const f=diningFood(id,h); if(!f) return; h=h||hall;
   addMeal=mealNow(); addDate=todayISO();
   showDetail(f,{standalone:true});
 }
