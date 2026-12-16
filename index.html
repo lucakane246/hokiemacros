@@ -3643,25 +3643,42 @@ const OV_AREA={water:'#3468c8',forest:'#223c4c',farm:'#283c52',park:'#2b4c58',re
 const OV_RW={motorway:[22,'#686cac'],trunk:[20,'#686cac'],primary:[15,'#545a96'],secondary:[13,'#545a96'],tertiary:[11,'#424880'],motorway_link:[10,'#545a96'],trunk_link:[10,'#545a96'],primary_link:[9,'#545a96'],secondary_link:[8,'#424880'],
   unclassified:[8,'#424880'],residential:[8,'#424880'],living_street:[7,'#424880'],service:[4.5,'#424880'],road:[7,'#424880'],track:[3,'#3a4074'],footway:[2,'#3a4074'],path:[2,'#3a4074'],cycleway:[2.4,'#3a4074'],steps:[2,'#3a4074'],pedestrian:[4,'#3a4074'],bridleway:[2,'#3a4074'],runway:[30,'#464a78'],taxiway:[10,'#464a78']};
 const OV_TREES=['#3a8c60','#2e785a','#286860','#429668','#348064','#c48c3c','#be6438','#964650','#c8aa46'];
-function ovDecode(a){ const out=new Float32Array(a.length); let x=a[0],y=a[1]; out[0]=x/2; out[1]=y/2; for(let i=2;i<a.length;i+=2){ x+=a[i]; y+=a[i+1]; out[i]=x/2; out[i+1]=y/2; } return out; }
-function ovBox(rings){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const r of rings) for(let i=0;i<r.length;i+=2){ const x=r[i],y=r[i+1]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } return [x0,y0,x1,y1]; }
-async function ovLoad(){
+// unpacking runs in a background worker so the first zoom-in never freezes the screen
+const OV_WORKER=`self.onmessage=e=>{ const {text,WB0,WB1,BIN}=e.data;
+  const d=JSON.parse(text), tr=[];
+  const dec=a=>{ const o=new Float32Array(a.length); let x=a[0],y=a[1]; o[0]=x/2;o[1]=y/2; for(let i=2;i<a.length;i+=2){x+=a[i];y+=a[i+1];o[i]=x/2;o[i+1]=y/2;} tr.push(o.buffer); return o; };
+  const box=rs=>{ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const r of rs) for(let i=0;i<r.length;i+=2){const x=r[i],y=r[i+1]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;} return [x0,y0,x1,y1]; };
+  const A=d.a.map(([k,rs])=>({k:d.kinds[k],rs:rs.map(dec)})), R=d.r.map(([k,t,p])=>({k:d.roadKinds[k],tu:t,p:dec(p)})),
+    B=d.b.map(rs=>({rs:rs.map(dec)})), W=d.w.map(([r,p])=>({r,p:dec(p)})), L=d.l.map(([ab,p])=>({ab,p:dec(p)}));
+  const bins={}, add=(layer,list,get)=>list.forEach((f,i)=>{ const b=f.b=box(get(f));
+    for(let gx=Math.floor((b[0]-WB0)/BIN);gx<=Math.floor((b[2]-WB0)/BIN);gx++) for(let gy=Math.floor((b[1]-WB1)/BIN);gy<=Math.floor((b[3]-WB1)/BIN);gy++){ const k=gx+','+gy; (bins[k]=bins[k]||{a:[],r:[],b:[],w:[],l:[]})[layer].push(i); } });
+  add('a',A,f=>f.rs); add('r',R,f=>[f.p]); add('b',B,f=>f.rs); add('w',W,f=>[f.p]); add('l',L,f=>[f.p]);
+  self.postMessage({A,R,B,W,L,bins},tr); };`;
+function ovLoad(){
   if(OV.data||OV.loading) return; OV.loading=true;
-  try{ const d=await (await fetch('data/outer.json')).json();
-    const A=d.a.map(([k,rs])=>({k:d.kinds[k],rs:rs.map(ovDecode)})), R=d.r.map(([k,t,p])=>({k:d.roadKinds[k],tu:t,p:ovDecode(p)})),
-      B=d.b.map(rs=>({rs:rs.map(ovDecode)})), W=d.w.map(([r,p])=>({r,p:ovDecode(p)})), L=d.l.map(([ab,p])=>({ab,p:ovDecode(p)}));
-    const bins={}, add=(layer,list,get)=>list.forEach((f,i)=>{ const b=f.b=ovBox(get(f));
-      for(let gx=Math.floor((b[0]-WB[0])/OV_BIN);gx<=Math.floor((b[2]-WB[0])/OV_BIN);gx++) for(let gy=Math.floor((b[1]-WB[1])/OV_BIN);gy<=Math.floor((b[3]-WB[1])/OV_BIN);gy++){ const k=gx+','+gy; (bins[k]=bins[k]||{a:[],r:[],b:[],w:[],l:[]})[layer].push(i); } });
-    add('a',A,f=>f.rs); add('r',R,f=>[f.p]); add('b',B,f=>f.rs); add('w',W,f=>[f.p]); add('l',L,f=>[f.p]);
-    OV.data={A,R,B,W,L}; OV.bins=bins; drawOuter();
-  }catch(e){ OV.loading=false; }
+  const done=m=>{ const {bins,...D}=m; OV.data=D; OV.bins=bins; OV.loading=false; OV.cache=null; ovDraw(true); };
+  fetch('data/outer.json').then(r=>r.text()).then(text=>{
+    const w=new Worker(URL.createObjectURL(new Blob([OV_WORKER],{type:'text/javascript'})));
+    w.onmessage=e=>{ done(e.data); w.terminate(); };
+    w.onerror=()=>{ w.terminate(); OV.loading=false; };
+    w.postMessage({text,WB0:WB[0],WB1:WB[1],BIN:OV_BIN});
+  }).catch(()=>{ OV.loading=false; });
 }
 function ovPath(c,r,close){ c.moveTo(r[0],r[1]); for(let i=2;i<r.length;i+=2) c.lineTo(r[i],r[i+1]); if(close) c.closePath(); }
+const OV_SPR=OV_TREES.map(col=>{ const R=7, cv=document.createElement('canvas'); cv.width=cv.height=40; const c=cv.getContext('2d'); c.scale(2,2);
+  c.fillStyle='rgba(0,0,0,.22)'; c.beginPath(); c.arc(10+1.2,10+1.6,R,0,6.283); c.fill();
+  c.fillStyle=col; c.beginPath(); c.arc(10,10,R,0,6.283); c.fill();
+  c.fillStyle='rgba(255,255,255,.16)'; c.beginPath(); c.arc(10-R*.3,10-R*.3,R*.45,0,6.283); c.fill(); return cv; });
 function ovHash(x,y){ let h=(x*73856093)^(y*19349663); h=Math.imul(h^(h>>>13),0x5bd1e995); h^=h>>>15; return (h>>>0)/4294967296; }
 // The canvas sits in map units inside the zoomed layer, so moving and zooming only stretch it;
 // it is redrawn (with a margin) when the view leaves the drawn area or the zoom drifts, and once more when you stop.
-function drawOuter(){ if(OV.raf) return; OV.raf=requestAnimationFrame(()=>{ OV.raf=0; ovDraw(false); });
-  clearTimeout(OV.settle); OV.settle=setTimeout(()=>ovDraw(true),140); }
+function drawOuter(){
+  const dpr=window.devicePixelRatio||1;
+  if(S*dpr>0.9&&!OV.data) ovIdleLoad();
+  if(S*dpr<=1.35){ if(ovec.style.display!=='none'){ ovec.style.display='none'; OV.cache=null; } return; }
+  clearTimeout(OV.settle); OV.settle=setTimeout(()=>ovDraw(true),200);   // only once the gesture stops
+}
+function ovIdleLoad(){ if(OV.data||OV.loading||OV.idle) return; OV.idle=1; (window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>ovLoad()); }
 function ovDraw(final){
   const dpr=Math.min(3,window.devicePixelRatio||1), on=S*dpr>1.35;
   if(!on){ if(ovec.style.display!=='none'){ ovec.style.display='none'; OV.cache=null; } return; }
@@ -3669,10 +3686,10 @@ function ovDraw(final){
   const r=card.getBoundingClientRect(); if(!r.width) return;
   const qx0=-TX/S, qy0=-TY/S, qx1=qx0+r.width/S, qy1=qy0+r.height/S, C=OV.cache;
   const covered=C&&qx0>=C.x0&&qy0>=C.y0&&qx1<=C.x1&&qy1<=C.y1;
-  if(covered&&(final?Math.abs(S/C.S-1)<.04:(S/C.S>.8&&S/C.S<1.3))) return;
-  const m=final?.25:.5, mw=(qx1-qx0)*m, mh=(qy1-qy0)*m;
+  if(covered&&Math.abs(S/C.S-1)<.06) return;
+  const m=.12, mw=(qx1-qx0)*m, mh=(qy1-qy0)*m;
   const vx0=qx0-mw, vy0=qy0-mh, vw=qx1-qx0+2*mw, vh=qy1-qy0+2*mh, vx1=vx0+vw, vy1=vy0+vh;
-  const k=Math.min(S*dpr, 4096/vw, 4096/vh), pw=Math.round(vw*k), ph=Math.round(vh*k);
+  const k=Math.min(S*Math.min(dpr,2), 2048/vw, 2048/vh), pw=Math.round(vw*k), ph=Math.round(vh*k);
   if(ovec.width!==pw||ovec.height!==ph){ ovec.width=pw; ovec.height=ph; }
   OV.cache={x0:vx0,y0:vy0,x1:vx1,y1:vy1,S};
   ovec.style.display='block'; ovec.style.width=vw+'px'; ovec.style.height=vh+'px'; ovec.style.transform=`translate(${vx0}px,${vy0}px)`;
@@ -3690,10 +3707,8 @@ function ovDraw(final){
     if(f.k==='forest'){ c.save(); c.clip('evenodd'); const st=11, x0=Math.max(f.b[0],vx0-12), y0=Math.max(f.b[1],vy0-12), x1=Math.min(f.b[2],vx1+12), y1=Math.min(f.b[3],vy1+12);
       for(let gx=Math.floor(x0/st)*st;gx<=x1;gx+=st) for(let gy=Math.floor(y0/st)*st;gy<=y1;gy+=st){
         const h=ovHash(gx,gy); if(h<.42) continue; const h2=ovHash(gx+7,gy+3), h3=ovHash(gx+1,gy+9), h4=ovHash(gx+5,gy+2);
-        const x=gx+h2*st, y=gy+h3*st, rad=3.6+h4*2.8, col=OV_TREES[h<.49?5+Math.floor(h2*4):Math.floor(h3*5)];
-        c.fillStyle='rgba(0,0,0,.22)'; c.beginPath(); c.arc(x+1.2,y+1.6,rad,0,6.283); c.fill();
-        c.fillStyle=col; c.beginPath(); c.arc(x,y,rad,0,6.283); c.fill();
-        c.fillStyle='rgba(255,255,255,.16)'; c.beginPath(); c.arc(x-rad*.3,y-rad*.3,rad*.45,0,6.283); c.fill(); }
+        const x=gx+h2*st, y=gy+h3*st, rad=3.6+h4*2.8, sp=OV_SPR[h<.49?5+Math.floor(h2*4):Math.floor(h3*5)], z=rad/7*20;
+        c.drawImage(sp,x-z/2,y-z/2,z,z); }
       c.restore(); }
   }
   for(const i of seen.w){ const f=D.W[i]; if(!vis(f)) continue; c.beginPath(); ovPath(c,f.p,false); c.strokeStyle='#3468c8'; c.lineWidth=f.r?7:3.2; c.stroke(); }
