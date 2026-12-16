@@ -780,6 +780,92 @@ nav .tab:active svg{transform:scale(.84)}nav .tab svg{transition:transform .16s 
 nav .tab.on svg{animation:tabpop .32s cubic-bezier(.3,.7,.4,1.6)}@keyframes tabpop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){button,[onclick]{transition:none}nav .tab.on svg{animation:none}}
 </style>
+<style id="themes">
+/* ===== day look: flat and calm (night mode keeps its own look) ===== */
+body[data-theme]:not(.night){--r-lg:18px;--r-md:14px}
+body[data-theme]:not(.night) .page::before{display:none}
+body[data-theme]:not(.night) .page{background:var(--bg)}
+body[data-theme]:not(.night) .title{font-size:32px;font-weight:700;letter-spacing:-.8px}
+body[data-theme]:not(.night) .section-h h2,body[data-theme]:not(.night) .menuhead h2{font-weight:700}
+body[data-theme]:not(.night) .big{font-weight:700}
+body[data-theme]:not(.night) .mac .v,body[data-theme]:not(.night) .left-n b,body[data-theme]:not(.night) .mini-v{font-weight:700}
+body[data-theme]:not(.night) .card{border-color:var(--hair)}
+body[data-theme]:not(.night) .fill{background:var(--orange)}
+body[data-theme]:not(.night) .fill.over{background:var(--fat)}
+body[data-theme]:not(.night) .primary,body[data-theme]:not(.night) .ibtn,body[data-theme]:not(.night) .satbtn.on,body[data-theme]:not(.night) .locbtn.follow,body[data-theme]:not(.night) .setup .sq{background:var(--orange);color:var(--on-acc);box-shadow:none}
+body[data-theme]:not(.night) .fab{background:var(--orange);color:var(--on-acc);box-shadow:0 0 0 5px var(--bg);width:54px;height:54px}
+body[data-theme]:not(.night) .avatar{background:var(--surface-3);color:var(--text);box-shadow:none}
+body[data-theme]:not(.night) .navbar.show,body[data-theme]:not(.night) nav{background:var(--bar)}
+body[data-theme]:not(.night) nav .tab{color:var(--faint)}
+body[data-theme]:not(.night) nav .tab.on{color:var(--text)}
+body[data-theme]:not(.night) .hallcard{background:var(--surface)!important}
+body[data-theme]:not(.night) .hallcard .art,body[data-theme]:not(.night) .hallcard::after{display:none}
+body[data-theme]:not(.night) .hallcard p{color:var(--muted)}
+body[data-theme]:not(.night) .hallcard .tag{background:var(--surface-2);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-theme]:not(.night) .rec{background:var(--hair-2)}
+body[data-theme]:not(.night) .recmain,body[data-theme]:not(.night) .doorstrip,body[data-theme]:not(.night) .setup,body[data-theme]:not(.night) .ghero{background:var(--surface)}
+body[data-theme]:not(.night) .logbtn,body[data-theme]:not(.night) .plus{background:var(--acc-soft);color:var(--acc-ink)}
+body[data-theme]:not(.night) .plus.done{background:var(--orange);color:var(--on-acc)}
+body[data-theme]:not(.night) .link,body[data-theme]:not(.night) .add{color:var(--acc-ink)}
+body[data-theme]:not(.night) .chip.on{background:var(--text);color:var(--bg)}
+body[data-theme]:not(.night) .segment .thumb{box-shadow:none}
+body[data-theme]:not(.night) .ringd .fgc{stroke:var(--orange)}
+body[data-theme]:not(.night) .ringd .bgc,body[data-theme]:not(.night) .track{stroke:var(--hair-2);background:var(--hair-2)}
+body[data-theme]:not(.night) .scrim,body[data-theme]:not(.night) .dscrim,body[data-theme]:not(.night) .fscrim,body[data-theme]:not(.night) .ascrim{background:var(--scrim)}
+
+/* palettes */
+body[data-theme=graphite]:not(.night){
+  --bg:#000; --bg-2:#0a0a0a; --surface:#141415; --surface-2:#1e1e20; --surface-3:#2a2a2d;
+  --hair:rgba(255,255,255,.07); --hair-2:rgba(255,255,255,.12);
+  --text:#F5F5F7; --text-2:#C7C7CC; --muted:#8E8E93; --faint:#5f5f64;
+  --orange:#FF8A3D; --orange-hi:#FF9F5E; --orange-deep:#F2701F; --acc:255,138,61;
+  --acc-soft:rgba(255,138,61,.15); --acc-ink:#FF9F5E; --on-acc:#1a0d04;
+  --carb:#5AC8B8; --fat:#FF6B8B; --protein:#FFB347; --green:#34C759;
+  --bar:rgba(0,0,0,.82); --scrim:rgba(0,0,0,.6);
+}
+body[data-theme=lime]:not(.night){
+  --bg:#0B0C0B; --bg-2:#101110; --surface:#151715; --surface-2:#1E211E; --surface-3:#2A2E2A;
+  --hair:rgba(255,255,255,.07); --hair-2:rgba(255,255,255,.12);
+  --text:#F2F5EF; --text-2:#C5CBC2; --muted:#8A9187; --faint:#5C625A;
+  --orange:#C6F24E; --orange-hi:#D4F77A; --orange-deep:#A9D932; --acc:198,242,78;
+  --acc-soft:rgba(198,242,78,.13); --acc-ink:#D4F77A; --on-acc:#0B0C0B;
+  --carb:#6CC6E8; --fat:#F27C9A; --protein:#F5C451; --green:#C6F24E;
+  --bar:rgba(11,12,11,.82); --scrim:rgba(0,0,0,.6);
+}
+body[data-theme=paper]:not(.night){
+  --bg:#F5F3EF; --bg-2:#EFECE6; --surface:#FFFFFF; --surface-2:#F1EEE9; --surface-3:#E6E2DB;
+  --hair:rgba(20,16,12,.07); --hair-2:rgba(20,16,12,.12);
+  --text:#17140F; --text-2:#3D3830; --muted:#7D776D; --faint:#ABA59B;
+  --orange:#E5502C; --orange-hi:#E5502C; --orange-deep:#C8401F; --acc:229,80,44;
+  --acc-soft:rgba(229,80,44,.10); --acc-ink:#D2441F; --on-acc:#fff;
+  --carb:#2BA597; --fat:#E0577B; --protein:#E8A23A; --green:#2E9D5B;
+  --bar:rgba(245,243,239,.85); --scrim:rgba(20,16,12,.35);
+}
+body[data-theme=cloud]:not(.night){
+  --bg:#F2F3F6; --bg-2:#ECEEF2; --surface:#FFFFFF; --surface-2:#F0F2F5; --surface-3:#E3E6EC;
+  --hair:rgba(14,18,28,.07); --hair-2:rgba(14,18,28,.12);
+  --text:#0E1219; --text-2:#353B47; --muted:#737A88; --faint:#A6ACB8;
+  --orange:#3366FF; --orange-hi:#3366FF; --orange-deep:#2250E6; --acc:51,102,255;
+  --acc-soft:rgba(51,102,255,.10); --acc-ink:#2A5BF5; --on-acc:#fff;
+  --carb:#22B3A6; --fat:#F0587F; --protein:#F5A524; --green:#1FA463;
+  --bar:rgba(242,243,246,.85); --scrim:rgba(14,18,28,.35);
+}
+/* light palettes: things that were drawn white-on-dark */
+body[data-theme=paper]:not(.night) .hallcard h3,body[data-theme=cloud]:not(.night) .hallcard h3{color:var(--text)}
+body[data-theme=paper]:not(.night) .streak b,body[data-theme=cloud]:not(.night) .streak b{color:#fff}
+body[data-theme=paper]:not(.night) .card,body[data-theme=cloud]:not(.night) .card{border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+body[data-theme]:not(.night) .logbtn.ghost{background:var(--surface);border:1px solid var(--hair-2);color:var(--text-2)}
+body[data-theme]:not(.night) .lnote{background:var(--surface-2);border-color:transparent}
+body[data-theme]:not(.night) nav{backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4)}
+body[data-theme]:not(.night) .pop{background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+body[data-theme]:not(.night) .pop .hrs{background:var(--surface-2)}
+body[data-theme]:not(.night) .popmenu{background:var(--acc-soft);color:var(--acc-ink)}
+body[data-theme]:not(.night) .satbtn{background:var(--bar);color:var(--text-2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body[data-theme]:not(.night) .locbtn.on{color:var(--acc-ink)}
+body[data-theme]:not(.night) .pin:not(.closed):not(.nfood):not(.nbar) svg path{fill:var(--orange)}
+body[data-theme]:not(.night) .pin.sel:not(.closed) svg path{fill:var(--orange-deep)}
+body[data-theme]:not(.night) .hallcard{height:112px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1156,6 +1242,14 @@ function swapMacros(){ macPct=!macPct; $('swapBtn').classList.toggle('flip',macP
 // ================= live data: menus, nutrition, hours =================
 // Inside the iPhone/Android app the files ship with the app; menus that change daily still come
 // fresh from the website, with the copy inside the app as a fallback when there's no signal.
+// ---- day look follows the phone: dark → graphite + lime, light → cloud + blue (night mode has its own look) ----
+const DARKQ=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){ const t=DARKQ&&DARKQ.matches?'lime':'cloud'; document.body.dataset.theme=t;
+  const night=document.body.classList.contains('night'), light=!night&&t==='cloud';
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=night?'#0a0714':light?'#F2F3F6':'#0B0C0B';
+  // status bar text: dark on the light look, light otherwise
+  try{ const SB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.StatusBar; SB&&SB.setStyle({style:light?'LIGHT':'DARK'}); }catch(e){} }
+applyTheme(); DARKQ&&DARKQ.addEventListener&&DARKQ.addEventListener('change',applyTheme);
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 // ---- feel: iOS only shows :active press styles once a touch listener exists; haptics in the iPhone app ----
 document.addEventListener('touchstart',()=>{},{passive:true});
@@ -3792,7 +3886,7 @@ const NIGHT_TAB=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function applyNight(on){
   STORE.night=!!on; document.body.classList.toggle('night',!!on);
   const tab=document.querySelector('nav .tab[data-v="dining"]'); tab.innerHTML=on?NIGHT_TAB:DAY_TAB;
-  document.querySelector('meta[name="theme-color"]').setAttribute('content',on?'#0a0714':'#110b0e');
+  applyTheme();
   if(!on) $('hallsH').textContent='Dining halls';
   setSpots(on?nightSpots():DAY_SPOTS);
   renderHallCards(); refreshLog(); if(on) renderOut();
