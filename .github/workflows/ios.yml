@@ -52,7 +52,7 @@ jobs:
       - name: Bundle the app's files
         run: |
           rm -rf www && mkdir www
-          cp ../index.html ../manifest.webmanifest ../campus.jpg ../campus-clean.webp www/
+          cp ../index.html ../manifest.webmanifest ../campus-sat.webp ../campus-clean.webp www/
           cp -r ../data ../icons ../t1 ../t2 ../o1 ../o2 www/
           du -sh www
       - name: Create the iOS project
