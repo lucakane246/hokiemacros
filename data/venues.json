@@ -1,6 +1,6 @@
 {
- "note": "Restaurants VT's menu system doesn't list. Menus entered by hand; nutrition comes later from FatSecret.",
- "updated": "2026-11-16",
+ "note": "Restaurants VT's menu system doesn't list. Menus entered by hand; nutrition from each chain's published nutrition information.",
+ "updated": "2026-12-16",
  "halls": {
   "09": [
    {
@@ -12,58 +12,144 @@
       "items": [
        {
         "n": "Chick-fil-A Chicken Biscuit",
-        "fs": 68720420
+        "k": {
+         "cal": 460,
+         "f": 23,
+         "c": 45,
+         "fib": 2,
+         "sug": 6,
+         "p": 19,
+         "sod": 1510
+        }
        },
        {
         "n": "Spicy Chicken Biscuit",
-        "fs": 34385837
+        "k": {
+         "cal": 450,
+         "f": 22,
+         "c": 44,
+         "fib": 3,
+         "sug": 5,
+         "p": 19,
+         "sod": 1570
+        }
        },
        {
         "n": "Chick-n-Minis",
-        "fs": 68720441,
         "sz": [
          {
           "l": "4 ct",
-          "fs": 68720441
+          "k": {
+           "cal": 360,
+           "f": 13,
+           "c": 41,
+           "fib": 2,
+           "sug": 8,
+           "p": 20,
+           "sod": 1060
+          }
          },
          {
           "l": "10 ct",
-          "fs": 68720499
+          "k": {
+           "cal": 910,
+           "f": 34,
+           "c": 103,
+           "fib": 6,
+           "sug": 19,
+           "p": 49,
+           "sod": 2640
+          }
          }
         ],
         "szd": "4 ct"
        },
        {
         "n": "Egg White Grill",
-        "fs": 13040701
+        "k": {
+         "cal": 300,
+         "f": 8,
+         "c": 29,
+         "fib": 1,
+         "sug": 2,
+         "p": 27,
+         "sod": 990
+        }
        },
        {
         "n": "Bacon, Egg & Cheese Biscuit",
-        "fs": 60095
+        "k": {
+         "cal": 420,
+         "f": 23,
+         "c": 38,
+         "fib": 2,
+         "sug": 4,
+         "p": 15,
+         "sod": 1220
+        }
        },
        {
         "n": "Sausage, Egg & Cheese Biscuit",
-        "fs": 68720880
+        "k": {
+         "cal": 620,
+         "f": 42,
+         "c": 38,
+         "fib": 2,
+         "sug": 4,
+         "p": 22,
+         "sod": 1510
+        }
        },
        {
         "n": "Hash Brown Scramble Burrito",
-        "fs": 53991202
+        "k": {
+         "cal": 700,
+         "f": 40,
+         "c": 51,
+         "fib": 3,
+         "sug": 2,
+         "p": 34,
+         "sod": 1770
+        }
        },
        {
         "n": "Hash Brown Scramble Bowl",
-        "fs": 68720810
+        "k": {
+         "cal": 470,
+         "f": 30,
+         "c": 19,
+         "fib": 2,
+         "sug": 2,
+         "p": 29,
+         "sod": 1350
+        }
        },
        {
         "n": "Hash Browns",
-        "fs": 83706360,
         "sz": [
          {
           "l": "Small",
-          "fs": 83706360
+          "k": {
+           "cal": 270,
+           "f": 18,
+           "c": 23,
+           "fib": 3,
+           "sug": 0,
+           "p": 3,
+           "sod": 440
+          }
          },
          {
           "l": "Large",
-          "fs": 104055257
+          "k": {
+           "cal": 420,
+           "f": 29,
+           "c": 35,
+           "fib": 4,
+           "sug": 0,
+           "p": 4,
+           "sod": 700
+          }
          }
         ],
         "szd": "Small"
@@ -120,23 +206,63 @@
       "items": [
        {
         "n": "Chick-fil-A Chicken Sandwich",
-        "fs": 68721802
+        "k": {
+         "cal": 420,
+         "f": 16,
+         "c": 41,
+         "fib": 1,
+         "sug": 6,
+         "p": 29,
+         "sod": 1470
+        }
        },
        {
         "n": "Chick-fil-A Deluxe Sandwich",
-        "fs": 68721854
+        "k": {
+         "cal": 490,
+         "f": 21,
+         "c": 43,
+         "fib": 1,
+         "sug": 7,
+         "p": 32,
+         "sod": 1710
+        }
        },
        {
         "n": "Spicy Chicken Sandwich",
-        "fs": 32997402
+        "k": {
+         "cal": 450,
+         "f": 18,
+         "c": 44,
+         "fib": 1,
+         "sug": 6,
+         "p": 28,
+         "sod": 1740
+        }
        },
        {
         "n": "Spicy Deluxe Sandwich",
-        "fs": 68721929
+        "k": {
+         "cal": 540,
+         "f": 24,
+         "c": 46,
+         "fib": 2,
+         "sug": 7,
+         "p": 34,
+         "sod": 1890
+        }
        },
        {
         "n": "Grilled Chicken Sandwich",
-        "fs": 3373280
+        "k": {
+         "cal": 390,
+         "f": 11,
+         "c": 45,
+         "fib": 3,
+         "sug": 11,
+         "p": 28,
+         "sod": 765
+        }
        },
        {
         "n": "Grilled Chicken Club Sandwich",
@@ -152,64 +278,141 @@
        },
        {
         "n": "Chick-fil-A Nuggets",
-        "fs": 68752626,
         "sz": [
          {
           "l": "5 ct",
-          "x": 0.625
+          "k": {
+           "cal": 160,
+           "f": 7,
+           "c": 7,
+           "fib": 0,
+           "sug": 1,
+           "p": 17,
+           "sod": 760
+          }
          },
          {
           "l": "8 ct",
-          "fs": 68752626
+          "k": {
+           "cal": 250,
+           "f": 11,
+           "c": 11,
+           "fib": 0,
+           "sug": 1,
+           "p": 27,
+           "sod": 1210
+          }
          },
          {
           "l": "12 ct",
-          "fs": 68752635
+          "k": {
+           "cal": 380,
+           "f": 17,
+           "c": 16,
+           "fib": 0,
+           "sug": 1,
+           "p": 40,
+           "sod": 1820
+          }
          }
         ],
         "szd": "8 ct"
        },
        {
         "n": "Grilled Nuggets",
-        "fs": 68752649,
         "sz": [
          {
           "l": "5 ct",
-          "fs": 68752645
+          "k": {
+           "cal": 80,
+           "f": 2,
+           "c": 1,
+           "fib": 0,
+           "sug": 0,
+           "p": 16,
+           "sod": 270
+          }
          },
          {
           "l": "8 ct",
-          "fs": 68752649
+          "k": {
+           "cal": 130,
+           "f": 3,
+           "c": 1,
+           "fib": 0,
+           "sug": 1,
+           "p": 25,
+           "sod": 440
+          }
          },
          {
           "l": "12 ct",
-          "fs": 68752654
+          "k": {
+           "cal": 200,
+           "f": 4.5,
+           "c": 2,
+           "fib": 0,
+           "sug": 1,
+           "p": 38,
+           "sod": 660
+          }
          }
         ],
         "szd": "8 ct"
        },
        {
         "n": "Chick-n-Strips",
-        "fs": 68752664,
         "sz": [
          {
           "l": "2 ct",
-          "fs": 68752659
+          "k": {
+           "cal": 200,
+           "f": 9,
+           "c": 11,
+           "fib": 0,
+           "sug": 1,
+           "p": 19,
+           "sod": 580
+          }
          },
          {
           "l": "3 ct",
-          "fs": 68752664
+          "k": {
+           "cal": 310,
+           "f": 14,
+           "c": 16,
+           "fib": 0,
+           "sug": 2,
+           "p": 29,
+           "sod": 870
+          }
          },
          {
           "l": "4 ct",
-          "fs": 68752670
+          "k": {
+           "cal": 410,
+           "f": 19,
+           "c": 22,
+           "fib": 0,
+           "sug": 2,
+           "p": 39,
+           "sod": 1150
+          }
          }
         ],
         "szd": "3 ct"
        },
        {
         "n": "Grilled Cool Wrap",
-        "fs": 68752677
+        "k": {
+         "cal": 660,
+         "f": 45,
+         "c": 32,
+         "fib": 14,
+         "sug": 5,
+         "p": 43,
+         "sod": 1420
+        }
        }
       ]
      },
@@ -218,15 +421,39 @@
       "items": [
        {
         "n": "Cobb Salad",
-        "fs": 5513824
+        "k": {
+         "cal": 830,
+         "f": 60,
+         "c": 31,
+         "fib": 5,
+         "sug": 8,
+         "p": 41,
+         "sod": 2180
+        }
        },
        {
         "n": "Spicy Southwest Salad",
-        "fs": 68752827
+        "k": {
+         "cal": 680,
+         "f": 49,
+         "c": 27,
+         "fib": 7,
+         "sug": 7,
+         "p": 33,
+         "sod": 1570
+        }
        },
        {
         "n": "Market Salad",
-        "fs": 83706581
+        "k": {
+         "cal": 550,
+         "f": 31,
+         "c": 42,
+         "fib": 5,
+         "sug": 26,
+         "p": 28,
+         "sod": 1010
+        }
        }
       ]
      },
@@ -235,76 +462,156 @@
       "items": [
        {
         "n": "Waffle Potato Fries",
-        "fs": 104058567,
         "sz": [
          {
           "l": "Small",
-          "fs": 104058534
+          "k": {
+           "cal": 320,
+           "f": 19,
+           "c": 35,
+           "fib": 4,
+           "sug": 1,
+           "p": 4,
+           "sod": 190
+          }
          },
          {
           "l": "Medium",
-          "fs": 104058567
+          "k": {
+           "cal": 420,
+           "f": 24,
+           "c": 45,
+           "fib": 5,
+           "sug": 1,
+           "p": 5,
+           "sod": 240
+          }
          },
          {
           "l": "Large",
-          "fs": 104058594
+          "k": {
+           "cal": 600,
+           "f": 35,
+           "c": 65,
+           "fib": 7,
+           "sug": 1,
+           "p": 7,
+           "sod": 340
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Mac & Cheese",
-        "fs": 104058665,
         "sz": [
          {
           "l": "Small",
-          "fs": 104058619
+          "k": {
+           "cal": 270,
+           "f": 17,
+           "c": 17,
+           "fib": 2,
+           "sug": 2,
+           "p": 12,
+           "sod": 710
+          }
          },
          {
           "l": "Medium",
-          "fs": 104058665
-         },
-         {
-          "l": "Large",
-          "fs": 104058702
+          "k": {
+           "cal": 450,
+           "f": 29,
+           "c": 28,
+           "fib": 3,
+           "sug": 3,
+           "p": 20,
+           "sod": 1190
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Side Salad",
-        "fs": 33115206
+        "k": {
+         "cal": 470,
+         "f": 42,
+         "c": 14,
+         "fib": 4,
+         "sug": 5,
+         "p": 6,
+         "sod": 700
+        }
        },
        {
         "n": "Fruit Cup",
-        "fs": 104055446,
         "sz": [
          {
           "l": "Small",
-          "fs": 104055354
+          "k": {
+           "cal": 60,
+           "f": 0,
+           "c": 14,
+           "fib": 2,
+           "sug": 11,
+           "p": 1,
+           "sod": 0
+          }
          },
          {
           "l": "Medium",
-          "fs": 104055446
+          "k": {
+           "cal": 70,
+           "f": 0,
+           "c": 16,
+           "fib": 2,
+           "sug": 12,
+           "p": 1,
+           "sod": 0
+          }
          },
          {
           "l": "Large",
-          "fs": 104055462
+          "k": {
+           "cal": 120,
+           "f": 0,
+           "c": 28,
+           "fib": 4,
+           "sug": 21,
+           "p": 1,
+           "sod": 0
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Chicken Noodle Soup",
-        "fs": 104058715,
         "sz": [
          {
           "l": "Cup",
-          "fs": 104058715
+          "k": {
+           "cal": 190,
+           "f": 4.5,
+           "c": 27,
+           "fib": 2,
+           "sug": 2,
+           "p": 11,
+           "sod": 1290
+          }
          },
          {
           "l": "Bowl",
-          "fs": 104058747
+          "k": {
+           "cal": 320,
+           "f": 8,
+           "c": 42,
+           "fib": 3,
+           "sug": 3,
+           "p": 20,
+           "sod": 2280
+          }
          }
         ],
         "szd": "Cup"
@@ -334,31 +641,87 @@
       "items": [
        {
         "n": "Chick-fil-A Sauce",
-        "fs": 59517
+        "k": {
+         "cal": 140,
+         "f": 13,
+         "c": 6,
+         "fib": 0,
+         "sug": 6,
+         "p": 0,
+         "sod": 170
+        }
        },
        {
         "n": "Polynesian",
-        "fs": 47813
+        "k": {
+         "cal": 110,
+         "f": 6,
+         "c": 14,
+         "fib": 0,
+         "sug": 13,
+         "p": 0,
+         "sod": 210
+        }
        },
        {
         "n": "Honey Mustard",
-        "fs": 60127
+        "k": {
+         "cal": 50,
+         "f": 0,
+         "c": 11,
+         "fib": 0,
+         "sug": 10,
+         "p": 0,
+         "sod": 160
+        }
        },
        {
         "n": "Garden Herb Ranch",
-        "fs": 68754070
+        "k": {
+         "cal": 100,
+         "f": 11,
+         "c": 1,
+         "fib": 0,
+         "sug": 0,
+         "p": 0,
+         "sod": 170
+        }
        },
        {
         "n": "Zesty Buffalo",
-        "fs": 27962459
+        "k": {
+         "cal": 25,
+         "f": 2.5,
+         "c": 1,
+         "fib": 0,
+         "sug": 0,
+         "p": 0,
+         "sod": 570
+        }
        },
        {
         "n": "Barbeque",
-        "fs": 68754066
+        "k": {
+         "cal": 45,
+         "f": 0,
+         "c": 11,
+         "fib": 0,
+         "sug": 9,
+         "p": 0,
+         "sod": 200
+        }
        },
        {
         "n": "Sweet & Spicy Sriracha",
-        "fs": 68754071
+        "k": {
+         "cal": 45,
+         "f": 0,
+         "c": 11,
+         "fib": 0,
+         "sug": 10,
+         "p": 0,
+         "sod": 380
+        }
        },
        {
         "n": "Honey Roasted BBQ",
@@ -385,76 +748,168 @@
       "items": [
        {
         "n": "Chick-fil-A Lemonade",
-        "fs": 104059145,
         "sz": [
          {
           "l": "Small",
-          "fs": 104059139
+          "k": {
+           "cal": 190,
+           "f": 0,
+           "c": 49,
+           "fib": 0,
+           "sug": 45,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Medium",
-          "fs": 104059145
+          "k": {
+           "cal": 260,
+           "f": 0,
+           "c": 66,
+           "fib": 0,
+           "sug": 60,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Large",
-          "fs": 104059167
+          "k": {
+           "cal": 380,
+           "f": 0,
+           "c": 98,
+           "fib": 1,
+           "sug": 90,
+           "p": 1,
+           "sod": 0
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Diet Lemonade",
-        "fs": 104059206,
         "sz": [
          {
           "l": "Small",
-          "fs": 104059189
+          "k": {
+           "cal": 40,
+           "f": 0,
+           "c": 12,
+           "fib": 0,
+           "sug": 8,
+           "p": 0,
+           "sod": 10
+          }
          },
          {
           "l": "Medium",
-          "fs": 104059206
+          "k": {
+           "cal": 60,
+           "f": 0,
+           "c": 15,
+           "fib": 0,
+           "sug": 11,
+           "p": 0,
+           "sod": 10
+          }
          },
          {
           "l": "Large",
-          "fs": 104059221
+          "k": {
+           "cal": 80,
+           "f": 0,
+           "c": 23,
+           "fib": 0,
+           "sug": 17,
+           "p": 0,
+           "sod": 15
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Sweet Tea",
-        "fs": 104059003,
         "sz": [
          {
           "l": "Small",
-          "fs": 104058907
+          "k": {
+           "cal": 90,
+           "f": 0,
+           "c": 22,
+           "fib": 0,
+           "sug": 22,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Medium",
-          "fs": 104059003
+          "k": {
+           "cal": 120,
+           "f": 0,
+           "c": 31,
+           "fib": 0,
+           "sug": 30,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Large",
-          "fs": 104059020
+          "k": {
+           "cal": 170,
+           "f": 0,
+           "c": 44,
+           "fib": 0,
+           "sug": 44,
+           "p": 0,
+           "sod": 0
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Unsweetened Tea",
-        "fs": 104059078,
         "sz": [
          {
           "l": "Small",
-          "fs": 104059043
+          "k": {
+           "cal": 0,
+           "f": 0,
+           "c": 0,
+           "fib": 0,
+           "sug": 0,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Medium",
-          "fs": 104059078
+          "k": {
+           "cal": 0,
+           "f": 0,
+           "c": 0,
+           "fib": 0,
+           "sug": 0,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Large",
-          "fs": 104059122
+          "k": {
+           "cal": 0,
+           "f": 0,
+           "c": 0,
+           "fib": 0,
+           "sug": 0,
+           "p": 0,
+           "sod": 0
+          }
          }
         ],
         "szd": "Medium"
@@ -482,27 +937,75 @@
        },
        {
         "n": "Cookies & Cream Milkshake",
-        "fs": 68753521
+        "k": {
+         "cal": 630,
+         "f": 25,
+         "c": 91,
+         "fib": 1,
+         "sug": 84,
+         "p": 13,
+         "sod": 430
+        }
        },
        {
         "n": "Chocolate Milkshake",
-        "fs": 68753612
+        "k": {
+         "cal": 600,
+         "f": 22,
+         "c": 93,
+         "fib": 1,
+         "sug": 90,
+         "p": 12,
+         "sod": 350
+        }
        },
        {
         "n": "Strawberry Milkshake",
-        "fs": 68753631
+        "k": {
+         "cal": 560,
+         "f": 18,
+         "c": 92,
+         "fib": 1,
+         "sug": 86,
+         "p": 10,
+         "sod": 370
+        }
        },
        {
         "n": "Vanilla Milkshake",
-        "fs": 68753682
+        "k": {
+         "cal": 580,
+         "f": 23,
+         "c": 82,
+         "fib": 1,
+         "sug": 80,
+         "p": 13,
+         "sod": 390
+        }
        },
        {
         "n": "Chocolate Chunk Cookie",
-        "fs": 7180606
+        "k": {
+         "cal": 370,
+         "f": 17,
+         "c": 49,
+         "fib": 3,
+         "sug": 26,
+         "p": 5,
+         "sod": 230
+        }
        },
        {
         "n": "Coffee",
-        "fs": 68753883
+        "k": {
+         "cal": 5,
+         "f": 0,
+         "c": 0,
+         "fib": 0,
+         "sug": 0,
+         "p": 0,
+         "sod": 10
+        }
        },
        {
         "n": "Iced Coffee",
@@ -620,7 +1123,8 @@
        }
       ]
      }
-    ]
+    ],
+    "nsrc": "Chick-fil-A"
    },
    {
     "name": "Choolaah",
@@ -1677,7 +2181,15 @@
         "n": "Vermonter",
         "price": 9.09,
         "d": "Eggs, pork sausage, bacon, cheddar, honey walnut cream cheese",
-        "fs": 113625337
+        "k": {
+         "cal": 830,
+         "f": 41,
+         "c": 86,
+         "fib": 4,
+         "sug": 28,
+         "p": 30,
+         "sod": 1210
+        }
        }
       ]
      },
@@ -3413,58 +3925,144 @@
       "items": [
        {
         "n": "Chick-fil-A Chicken Biscuit",
-        "fs": 68720420
+        "k": {
+         "cal": 460,
+         "f": 23,
+         "c": 45,
+         "fib": 2,
+         "sug": 6,
+         "p": 19,
+         "sod": 1510
+        }
        },
        {
         "n": "Spicy Chicken Biscuit",
-        "fs": 34385837
+        "k": {
+         "cal": 450,
+         "f": 22,
+         "c": 44,
+         "fib": 3,
+         "sug": 5,
+         "p": 19,
+         "sod": 1570
+        }
        },
        {
         "n": "Chick-n-Minis",
-        "fs": 68720441,
         "sz": [
          {
           "l": "4 ct",
-          "fs": 68720441
+          "k": {
+           "cal": 360,
+           "f": 13,
+           "c": 41,
+           "fib": 2,
+           "sug": 8,
+           "p": 20,
+           "sod": 1060
+          }
          },
          {
           "l": "10 ct",
-          "fs": 68720499
+          "k": {
+           "cal": 910,
+           "f": 34,
+           "c": 103,
+           "fib": 6,
+           "sug": 19,
+           "p": 49,
+           "sod": 2640
+          }
          }
         ],
         "szd": "4 ct"
        },
        {
         "n": "Egg White Grill",
-        "fs": 13040701
+        "k": {
+         "cal": 300,
+         "f": 8,
+         "c": 29,
+         "fib": 1,
+         "sug": 2,
+         "p": 27,
+         "sod": 990
+        }
        },
        {
         "n": "Bacon, Egg & Cheese Biscuit",
-        "fs": 60095
+        "k": {
+         "cal": 420,
+         "f": 23,
+         "c": 38,
+         "fib": 2,
+         "sug": 4,
+         "p": 15,
+         "sod": 1220
+        }
        },
        {
         "n": "Sausage, Egg & Cheese Biscuit",
-        "fs": 68720880
+        "k": {
+         "cal": 620,
+         "f": 42,
+         "c": 38,
+         "fib": 2,
+         "sug": 4,
+         "p": 22,
+         "sod": 1510
+        }
        },
        {
         "n": "Hash Brown Scramble Burrito",
-        "fs": 53991202
+        "k": {
+         "cal": 700,
+         "f": 40,
+         "c": 51,
+         "fib": 3,
+         "sug": 2,
+         "p": 34,
+         "sod": 1770
+        }
        },
        {
         "n": "Hash Brown Scramble Bowl",
-        "fs": 68720810
+        "k": {
+         "cal": 470,
+         "f": 30,
+         "c": 19,
+         "fib": 2,
+         "sug": 2,
+         "p": 29,
+         "sod": 1350
+        }
        },
        {
         "n": "Hash Browns",
-        "fs": 83706360,
         "sz": [
          {
           "l": "Small",
-          "fs": 83706360
+          "k": {
+           "cal": 270,
+           "f": 18,
+           "c": 23,
+           "fib": 3,
+           "sug": 0,
+           "p": 3,
+           "sod": 440
+          }
          },
          {
           "l": "Large",
-          "fs": 104055257
+          "k": {
+           "cal": 420,
+           "f": 29,
+           "c": 35,
+           "fib": 4,
+           "sug": 0,
+           "p": 4,
+           "sod": 700
+          }
          }
         ],
         "szd": "Small"
@@ -3521,23 +4119,63 @@
       "items": [
        {
         "n": "Chick-fil-A Chicken Sandwich",
-        "fs": 68721802
+        "k": {
+         "cal": 420,
+         "f": 16,
+         "c": 41,
+         "fib": 1,
+         "sug": 6,
+         "p": 29,
+         "sod": 1470
+        }
        },
        {
         "n": "Chick-fil-A Deluxe Sandwich",
-        "fs": 68721854
+        "k": {
+         "cal": 490,
+         "f": 21,
+         "c": 43,
+         "fib": 1,
+         "sug": 7,
+         "p": 32,
+         "sod": 1710
+        }
        },
        {
         "n": "Spicy Chicken Sandwich",
-        "fs": 32997402
+        "k": {
+         "cal": 450,
+         "f": 18,
+         "c": 44,
+         "fib": 1,
+         "sug": 6,
+         "p": 28,
+         "sod": 1740
+        }
        },
        {
         "n": "Spicy Deluxe Sandwich",
-        "fs": 68721929
+        "k": {
+         "cal": 540,
+         "f": 24,
+         "c": 46,
+         "fib": 2,
+         "sug": 7,
+         "p": 34,
+         "sod": 1890
+        }
        },
        {
         "n": "Grilled Chicken Sandwich",
-        "fs": 3373280
+        "k": {
+         "cal": 390,
+         "f": 11,
+         "c": 45,
+         "fib": 3,
+         "sug": 11,
+         "p": 28,
+         "sod": 765
+        }
        },
        {
         "n": "Grilled Chicken Club Sandwich",
@@ -3553,64 +4191,141 @@
        },
        {
         "n": "Chick-fil-A Nuggets",
-        "fs": 68752626,
         "sz": [
          {
           "l": "5 ct",
-          "x": 0.625
+          "k": {
+           "cal": 160,
+           "f": 7,
+           "c": 7,
+           "fib": 0,
+           "sug": 1,
+           "p": 17,
+           "sod": 760
+          }
          },
          {
           "l": "8 ct",
-          "fs": 68752626
+          "k": {
+           "cal": 250,
+           "f": 11,
+           "c": 11,
+           "fib": 0,
+           "sug": 1,
+           "p": 27,
+           "sod": 1210
+          }
          },
          {
           "l": "12 ct",
-          "fs": 68752635
+          "k": {
+           "cal": 380,
+           "f": 17,
+           "c": 16,
+           "fib": 0,
+           "sug": 1,
+           "p": 40,
+           "sod": 1820
+          }
          }
         ],
         "szd": "8 ct"
        },
        {
         "n": "Grilled Nuggets",
-        "fs": 68752649,
         "sz": [
          {
           "l": "5 ct",
-          "fs": 68752645
+          "k": {
+           "cal": 80,
+           "f": 2,
+           "c": 1,
+           "fib": 0,
+           "sug": 0,
+           "p": 16,
+           "sod": 270
+          }
          },
          {
           "l": "8 ct",
-          "fs": 68752649
+          "k": {
+           "cal": 130,
+           "f": 3,
+           "c": 1,
+           "fib": 0,
+           "sug": 1,
+           "p": 25,
+           "sod": 440
+          }
          },
          {
           "l": "12 ct",
-          "fs": 68752654
+          "k": {
+           "cal": 200,
+           "f": 4.5,
+           "c": 2,
+           "fib": 0,
+           "sug": 1,
+           "p": 38,
+           "sod": 660
+          }
          }
         ],
         "szd": "8 ct"
        },
        {
         "n": "Chick-n-Strips",
-        "fs": 68752664,
         "sz": [
          {
           "l": "2 ct",
-          "fs": 68752659
+          "k": {
+           "cal": 200,
+           "f": 9,
+           "c": 11,
+           "fib": 0,
+           "sug": 1,
+           "p": 19,
+           "sod": 580
+          }
          },
          {
           "l": "3 ct",
-          "fs": 68752664
+          "k": {
+           "cal": 310,
+           "f": 14,
+           "c": 16,
+           "fib": 0,
+           "sug": 2,
+           "p": 29,
+           "sod": 870
+          }
          },
          {
           "l": "4 ct",
-          "fs": 68752670
+          "k": {
+           "cal": 410,
+           "f": 19,
+           "c": 22,
+           "fib": 0,
+           "sug": 2,
+           "p": 39,
+           "sod": 1150
+          }
          }
         ],
         "szd": "3 ct"
        },
        {
         "n": "Grilled Cool Wrap",
-        "fs": 68752677
+        "k": {
+         "cal": 660,
+         "f": 45,
+         "c": 32,
+         "fib": 14,
+         "sug": 5,
+         "p": 43,
+         "sod": 1420
+        }
        }
       ]
      },
@@ -3619,15 +4334,39 @@
       "items": [
        {
         "n": "Cobb Salad",
-        "fs": 5513824
+        "k": {
+         "cal": 830,
+         "f": 60,
+         "c": 31,
+         "fib": 5,
+         "sug": 8,
+         "p": 41,
+         "sod": 2180
+        }
        },
        {
         "n": "Spicy Southwest Salad",
-        "fs": 68752827
+        "k": {
+         "cal": 680,
+         "f": 49,
+         "c": 27,
+         "fib": 7,
+         "sug": 7,
+         "p": 33,
+         "sod": 1570
+        }
        },
        {
         "n": "Market Salad",
-        "fs": 83706581
+        "k": {
+         "cal": 550,
+         "f": 31,
+         "c": 42,
+         "fib": 5,
+         "sug": 26,
+         "p": 28,
+         "sod": 1010
+        }
        }
       ]
      },
@@ -3636,76 +4375,156 @@
       "items": [
        {
         "n": "Waffle Potato Fries",
-        "fs": 104058567,
         "sz": [
          {
           "l": "Small",
-          "fs": 104058534
+          "k": {
+           "cal": 320,
+           "f": 19,
+           "c": 35,
+           "fib": 4,
+           "sug": 1,
+           "p": 4,
+           "sod": 190
+          }
          },
          {
           "l": "Medium",
-          "fs": 104058567
+          "k": {
+           "cal": 420,
+           "f": 24,
+           "c": 45,
+           "fib": 5,
+           "sug": 1,
+           "p": 5,
+           "sod": 240
+          }
          },
          {
           "l": "Large",
-          "fs": 104058594
+          "k": {
+           "cal": 600,
+           "f": 35,
+           "c": 65,
+           "fib": 7,
+           "sug": 1,
+           "p": 7,
+           "sod": 340
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Mac & Cheese",
-        "fs": 104058665,
         "sz": [
          {
           "l": "Small",
-          "fs": 104058619
+          "k": {
+           "cal": 270,
+           "f": 17,
+           "c": 17,
+           "fib": 2,
+           "sug": 2,
+           "p": 12,
+           "sod": 710
+          }
          },
          {
           "l": "Medium",
-          "fs": 104058665
-         },
-         {
-          "l": "Large",
-          "fs": 104058702
+          "k": {
+           "cal": 450,
+           "f": 29,
+           "c": 28,
+           "fib": 3,
+           "sug": 3,
+           "p": 20,
+           "sod": 1190
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Side Salad",
-        "fs": 33115206
+        "k": {
+         "cal": 470,
+         "f": 42,
+         "c": 14,
+         "fib": 4,
+         "sug": 5,
+         "p": 6,
+         "sod": 700
+        }
        },
        {
         "n": "Fruit Cup",
-        "fs": 104055446,
         "sz": [
          {
           "l": "Small",
-          "fs": 104055354
+          "k": {
+           "cal": 60,
+           "f": 0,
+           "c": 14,
+           "fib": 2,
+           "sug": 11,
+           "p": 1,
+           "sod": 0
+          }
          },
          {
           "l": "Medium",
-          "fs": 104055446
+          "k": {
+           "cal": 70,
+           "f": 0,
+           "c": 16,
+           "fib": 2,
+           "sug": 12,
+           "p": 1,
+           "sod": 0
+          }
          },
          {
           "l": "Large",
-          "fs": 104055462
+          "k": {
+           "cal": 120,
+           "f": 0,
+           "c": 28,
+           "fib": 4,
+           "sug": 21,
+           "p": 1,
+           "sod": 0
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Chicken Noodle Soup",
-        "fs": 104058715,
         "sz": [
          {
           "l": "Cup",
-          "fs": 104058715
+          "k": {
+           "cal": 190,
+           "f": 4.5,
+           "c": 27,
+           "fib": 2,
+           "sug": 2,
+           "p": 11,
+           "sod": 1290
+          }
          },
          {
           "l": "Bowl",
-          "fs": 104058747
+          "k": {
+           "cal": 320,
+           "f": 8,
+           "c": 42,
+           "fib": 3,
+           "sug": 3,
+           "p": 20,
+           "sod": 2280
+          }
          }
         ],
         "szd": "Cup"
@@ -3735,31 +4554,87 @@
       "items": [
        {
         "n": "Chick-fil-A Sauce",
-        "fs": 59517
+        "k": {
+         "cal": 140,
+         "f": 13,
+         "c": 6,
+         "fib": 0,
+         "sug": 6,
+         "p": 0,
+         "sod": 170
+        }
        },
        {
         "n": "Polynesian",
-        "fs": 47813
+        "k": {
+         "cal": 110,
+         "f": 6,
+         "c": 14,
+         "fib": 0,
+         "sug": 13,
+         "p": 0,
+         "sod": 210
+        }
        },
        {
         "n": "Honey Mustard",
-        "fs": 60127
+        "k": {
+         "cal": 50,
+         "f": 0,
+         "c": 11,
+         "fib": 0,
+         "sug": 10,
+         "p": 0,
+         "sod": 160
+        }
        },
        {
         "n": "Garden Herb Ranch",
-        "fs": 68754070
+        "k": {
+         "cal": 100,
+         "f": 11,
+         "c": 1,
+         "fib": 0,
+         "sug": 0,
+         "p": 0,
+         "sod": 170
+        }
        },
        {
         "n": "Zesty Buffalo",
-        "fs": 27962459
+        "k": {
+         "cal": 25,
+         "f": 2.5,
+         "c": 1,
+         "fib": 0,
+         "sug": 0,
+         "p": 0,
+         "sod": 570
+        }
        },
        {
         "n": "Barbeque",
-        "fs": 68754066
+        "k": {
+         "cal": 45,
+         "f": 0,
+         "c": 11,
+         "fib": 0,
+         "sug": 9,
+         "p": 0,
+         "sod": 200
+        }
        },
        {
         "n": "Sweet & Spicy Sriracha",
-        "fs": 68754071
+        "k": {
+         "cal": 45,
+         "f": 0,
+         "c": 11,
+         "fib": 0,
+         "sug": 10,
+         "p": 0,
+         "sod": 380
+        }
        },
        {
         "n": "Honey Roasted BBQ",
@@ -3786,76 +4661,168 @@
       "items": [
        {
         "n": "Chick-fil-A Lemonade",
-        "fs": 104059145,
         "sz": [
          {
           "l": "Small",
-          "fs": 104059139
+          "k": {
+           "cal": 190,
+           "f": 0,
+           "c": 49,
+           "fib": 0,
+           "sug": 45,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Medium",
-          "fs": 104059145
+          "k": {
+           "cal": 260,
+           "f": 0,
+           "c": 66,
+           "fib": 0,
+           "sug": 60,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Large",
-          "fs": 104059167
+          "k": {
+           "cal": 380,
+           "f": 0,
+           "c": 98,
+           "fib": 1,
+           "sug": 90,
+           "p": 1,
+           "sod": 0
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Diet Lemonade",
-        "fs": 104059206,
         "sz": [
          {
           "l": "Small",
-          "fs": 104059189
+          "k": {
+           "cal": 40,
+           "f": 0,
+           "c": 12,
+           "fib": 0,
+           "sug": 8,
+           "p": 0,
+           "sod": 10
+          }
          },
          {
           "l": "Medium",
-          "fs": 104059206
+          "k": {
+           "cal": 60,
+           "f": 0,
+           "c": 15,
+           "fib": 0,
+           "sug": 11,
+           "p": 0,
+           "sod": 10
+          }
          },
          {
           "l": "Large",
-          "fs": 104059221
+          "k": {
+           "cal": 80,
+           "f": 0,
+           "c": 23,
+           "fib": 0,
+           "sug": 17,
+           "p": 0,
+           "sod": 15
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Sweet Tea",
-        "fs": 104059003,
         "sz": [
          {
           "l": "Small",
-          "fs": 104058907
+          "k": {
+           "cal": 90,
+           "f": 0,
+           "c": 22,
+           "fib": 0,
+           "sug": 22,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Medium",
-          "fs": 104059003
+          "k": {
+           "cal": 120,
+           "f": 0,
+           "c": 31,
+           "fib": 0,
+           "sug": 30,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Large",
-          "fs": 104059020
+          "k": {
+           "cal": 170,
+           "f": 0,
+           "c": 44,
+           "fib": 0,
+           "sug": 44,
+           "p": 0,
+           "sod": 0
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Unsweetened Tea",
-        "fs": 104059078,
         "sz": [
          {
           "l": "Small",
-          "fs": 104059043
+          "k": {
+           "cal": 0,
+           "f": 0,
+           "c": 0,
+           "fib": 0,
+           "sug": 0,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Medium",
-          "fs": 104059078
+          "k": {
+           "cal": 0,
+           "f": 0,
+           "c": 0,
+           "fib": 0,
+           "sug": 0,
+           "p": 0,
+           "sod": 0
+          }
          },
          {
           "l": "Large",
-          "fs": 104059122
+          "k": {
+           "cal": 0,
+           "f": 0,
+           "c": 0,
+           "fib": 0,
+           "sug": 0,
+           "p": 0,
+           "sod": 0
+          }
          }
         ],
         "szd": "Medium"
@@ -3883,27 +4850,75 @@
        },
        {
         "n": "Cookies & Cream Milkshake",
-        "fs": 68753521
+        "k": {
+         "cal": 630,
+         "f": 25,
+         "c": 91,
+         "fib": 1,
+         "sug": 84,
+         "p": 13,
+         "sod": 430
+        }
        },
        {
         "n": "Chocolate Milkshake",
-        "fs": 68753612
+        "k": {
+         "cal": 600,
+         "f": 22,
+         "c": 93,
+         "fib": 1,
+         "sug": 90,
+         "p": 12,
+         "sod": 350
+        }
        },
        {
         "n": "Strawberry Milkshake",
-        "fs": 68753631
+        "k": {
+         "cal": 560,
+         "f": 18,
+         "c": 92,
+         "fib": 1,
+         "sug": 86,
+         "p": 10,
+         "sod": 370
+        }
        },
        {
         "n": "Vanilla Milkshake",
-        "fs": 68753682
+        "k": {
+         "cal": 580,
+         "f": 23,
+         "c": 82,
+         "fib": 1,
+         "sug": 80,
+         "p": 13,
+         "sod": 390
+        }
        },
        {
         "n": "Chocolate Chunk Cookie",
-        "fs": 7180606
+        "k": {
+         "cal": 370,
+         "f": 17,
+         "c": 49,
+         "fib": 3,
+         "sug": 26,
+         "p": 5,
+         "sod": 230
+        }
        },
        {
         "n": "Coffee",
-        "fs": 68753883
+        "k": {
+         "cal": 5,
+         "f": 0,
+         "c": 0,
+         "fib": 0,
+         "sug": 0,
+         "p": 0,
+         "sod": 10
+        }
        },
        {
         "n": "Iced Coffee",
@@ -4021,7 +5036,8 @@
        }
       ]
      }
-    ]
+    ],
+    "nsrc": "Chick-fil-A"
    }
   ],
   "n_mcd": [
@@ -4035,43 +5051,111 @@
       "items": [
        {
         "n": "Big Mac",
-        "fs": 3145844
+        "k": {
+         "cal": 580,
+         "f": 34,
+         "c": 45,
+         "fib": 3,
+         "sug": 7,
+         "p": 25,
+         "sod": 1060
+        }
        },
        {
         "n": "Quarter Pounder with Cheese",
-        "fs": 42331
+        "k": {
+         "cal": 520,
+         "f": 26,
+         "c": 42,
+         "fib": 2,
+         "sug": 10,
+         "p": 30,
+         "sod": 1140
+        }
        },
        {
         "n": "Double Quarter Pounder with Cheese",
-        "fs": 30240
+        "k": {
+         "cal": 740,
+         "f": 42,
+         "c": 43,
+         "fib": 2,
+         "sug": 10,
+         "p": 48,
+         "sod": 1360
+        }
        },
        {
         "n": "Quarter Pounder with Cheese Deluxe",
-        "fs": 68409678
+        "k": {
+         "cal": 630,
+         "f": 37,
+         "c": 44,
+         "p": 30,
+         "sod": 1210
+        }
        },
        {
         "n": "McDouble",
-        "fs": 97921
+        "k": {
+         "cal": 390,
+         "f": 20,
+         "c": 32,
+         "p": 22,
+         "sod": 920
+        }
        },
        {
         "n": "Double Cheeseburger",
-        "fs": 27494
+        "k": {
+         "cal": 440,
+         "f": 24,
+         "c": 34,
+         "p": 25,
+         "sod": 1120
+        }
        },
        {
         "n": "Triple Cheeseburger",
-        "fs": 83831343
+        "k": {
+         "cal": 540,
+         "f": 30,
+         "c": 36,
+         "p": 34,
+         "sod": 1250
+        }
        },
        {
         "n": "Bacon McDouble",
-        "fs": 106930094
+        "k": {
+         "cal": 460,
+         "f": 24,
+         "c": 33,
+         "p": 27,
+         "sod": 1140
+        }
        },
        {
         "n": "Cheeseburger",
-        "fs": 41963
+        "k": {
+         "cal": 300,
+         "f": 13,
+         "c": 31,
+         "p": 15,
+         "sod": 720
+        }
        },
        {
         "n": "Hamburger",
-        "fs": 68409693
+        "k": {
+         "cal": 250,
+         "f": 9,
+         "c": 30,
+         "fib": 1,
+         "sug": 5,
+         "p": 12,
+         "sod": 510
+        }
        },
        {
         "n": "Bacon Quarter Pounder with Cheese",
@@ -4098,58 +5182,133 @@
       "items": [
        {
         "n": "Chicken McNuggets",
-        "fs": 68427859,
         "sz": [
          {
           "l": "4 pc",
-          "fs": 68427891
+          "k": {
+           "cal": 170,
+           "f": 10,
+           "c": 10,
+           "fib": 0,
+           "sug": 0,
+           "p": 9,
+           "sod": 330
+          }
          },
          {
           "l": "6 pc",
-          "fs": 68427924
+          "k": {
+           "cal": 250,
+           "f": 15,
+           "c": 15,
+           "p": 14,
+           "sod": 500
+          }
          },
          {
           "l": "10 pc",
-          "fs": 68427859
+          "k": {
+           "cal": 410,
+           "f": 24,
+           "c": 26,
+           "fib": 1,
+           "sug": 0,
+           "p": 23,
+           "sod": 850
+          }
          },
          {
           "l": "20 pc",
-          "fs": 68427882
+          "k": {
+           "cal": 830,
+           "f": 49,
+           "c": 51,
+           "p": 46,
+           "sod": 1650
+          }
          },
          {
           "l": "40 pc",
-          "fs": 68427838
+          "k": {
+           "cal": 1660,
+           "f": 98,
+           "c": 102,
+           "p": 92,
+           "sod": 3300
+          }
          }
         ],
         "szd": "10 pc"
        },
        {
         "n": "McChicken",
-        "fs": 7235522
+        "k": {
+         "cal": 390,
+         "f": 21,
+         "c": 38,
+         "p": 14,
+         "sod": 560
+        }
        },
        {
         "n": "McCrispy",
-        "fs": 68409704
+        "k": {
+         "cal": 470,
+         "f": 20,
+         "c": 46,
+         "p": 26,
+         "sod": 1140
+        }
        },
        {
         "n": "Spicy McCrispy",
-        "fs": 68409713
+        "k": {
+         "cal": 530,
+         "f": 26,
+         "c": 48,
+         "p": 27,
+         "sod": 1320
+        }
        },
        {
         "n": "Deluxe McCrispy",
-        "fs": 68409705
+        "k": {
+         "cal": 530,
+         "f": 26,
+         "c": 48,
+         "p": 27,
+         "sod": 1050
+        }
        },
        {
         "n": "Ranch Snack Wrap",
-        "fs": 104340135
+        "k": {
+         "cal": 400,
+         "f": 23,
+         "c": 32,
+         "p": 17,
+         "sod": 970
+        }
        },
        {
         "n": "Spicy Snack Wrap",
-        "fs": 123910118
+        "k": {
+         "cal": 390,
+         "f": 22,
+         "c": 32,
+         "p": 17,
+         "sod": 1000
+        }
        },
        {
         "n": "Filet-O-Fish",
-        "fs": 62015
+        "k": {
+         "cal": 380,
+         "f": 19,
+         "c": 38,
+         "p": 16,
+         "sod": 580
+        }
        },
        {
         "n": "Spicy Deluxe McCrispy",
@@ -4187,30 +5346,59 @@
       "items": [
        {
         "n": "French Fries",
-        "fs": 68444097,
         "sz": [
          {
           "l": "Small",
-          "fs": 68444328
+          "k": {
+           "cal": 230,
+           "f": 11,
+           "c": 31,
+           "p": 3,
+           "sod": 190
+          }
          },
          {
           "l": "Medium",
-          "fs": 68444097
+          "k": {
+           "cal": 320,
+           "f": 15,
+           "c": 43,
+           "p": 5,
+           "sod": 260
+          }
          },
          {
           "l": "Large",
-          "fs": 68444005
+          "k": {
+           "cal": 480,
+           "f": 23,
+           "c": 65,
+           "p": 7,
+           "sod": 400
+          }
          }
         ],
         "szd": "Medium"
        },
        {
         "n": "Hash Browns",
-        "fs": 68409587
+        "k": {
+         "cal": 140,
+         "f": 8,
+         "c": 18,
+         "p": 2,
+         "sod": 310
+        }
        },
        {
         "n": "Apple Slices",
-        "fs": 2968594
+        "k": {
+         "cal": 15,
+         "f": 0,
+         "c": 4,
+         "p": 0,
+         "sod": 0
+        }
        }
       ]
      },
@@ -4219,39 +5407,95 @@
       "items": [
        {
         "n": "Egg McMuffin",
-        "fs": 60800
+        "k": {
+         "cal": 310,
+         "f": 13,
+         "c": 30,
+         "fib": 2,
+         "sug": 3,
+         "p": 17,
+         "sod": 770
+        }
        },
        {
         "n": "Sausage McMuffin with Egg",
-        "fs": 63542
+        "k": {
+         "cal": 480,
+         "f": 31,
+         "c": 30,
+         "p": 20,
+         "sod": 830
+        }
        },
        {
         "n": "Sausage Biscuit",
-        "fs": 63549
+        "k": {
+         "cal": 460,
+         "f": 30,
+         "c": 37,
+         "p": 11,
+         "sod": 1090
+        }
        },
        {
         "n": "Sausage Biscuit with Egg",
-        "fs": 63546
+        "k": {
+         "cal": 530,
+         "f": 35,
+         "c": 38,
+         "p": 17,
+         "sod": 1190
+        }
        },
        {
         "n": "Bacon, Egg & Cheese Biscuit",
-        "fs": 63544
+        "k": {
+         "cal": 460,
+         "f": 26,
+         "c": 39,
+         "p": 17,
+         "sod": 1330
+        }
        },
        {
         "n": "Bacon, Egg & Cheese McGriddles",
-        "fs": 67791
+        "k": {
+         "cal": 430,
+         "f": 21,
+         "c": 44,
+         "p": 17,
+         "sod": 1230
+        }
        },
        {
         "n": "Sausage McGriddles",
-        "fs": 67792
+        "k": {
+         "cal": 430,
+         "f": 24,
+         "c": 41,
+         "p": 11,
+         "sod": 990
+        }
        },
        {
         "n": "Sausage Burrito",
-        "fs": 41695
+        "k": {
+         "cal": 310,
+         "f": 17,
+         "c": 25,
+         "p": 13,
+         "sod": 800
+        }
        },
        {
         "n": "Hotcakes",
-        "fs": 5408664
+        "k": {
+         "cal": 580,
+         "f": 15,
+         "c": 101,
+         "p": 9,
+         "sod": 530
+        }
        },
        {
         "n": "Chicken McGriddles",
@@ -4370,84 +5614,176 @@
       "items": [
        {
         "n": "McFlurry with OREO Cookies",
-        "fs": 103243799,
         "sz": [
          {
           "l": "Snack size",
-          "fs": 103243733
+          "k": {
+           "cal": 240,
+           "f": 7,
+           "c": 39,
+           "p": 6,
+           "sod": 125
+          }
          },
          {
           "l": "Regular",
-          "fs": 103243799
+          "k": {
+           "cal": 410,
+           "f": 13,
+           "c": 64,
+           "p": 10,
+           "sod": 210
+          }
          }
         ],
         "szd": "Regular"
        },
        {
         "n": "McFlurry with M&M'S",
-        "fs": 103243683,
         "sz": [
          {
           "l": "Snack size",
-          "fs": 103243648
+          "k": {
+           "cal": 330,
+           "f": 11,
+           "c": 49,
+           "p": 6,
+           "sod": 100
+          }
          },
          {
           "l": "Regular",
-          "fs": 103243683
+          "k": {
+           "cal": 570,
+           "f": 19,
+           "c": 85,
+           "p": 11,
+           "sod": 170
+          }
          }
         ],
         "szd": "Regular"
        },
        {
         "n": "Hot Fudge Sundae",
-        "fs": 3910592
+        "k": {
+         "cal": 330,
+         "f": 10,
+         "c": 51,
+         "p": 8,
+         "sod": 170
+        }
        },
        {
         "n": "Vanilla Cone",
-        "fs": 68409812
+        "k": {
+         "cal": 200,
+         "f": 5,
+         "c": 33,
+         "p": 5,
+         "sod": 80
+        }
        },
        {
         "n": "Baked Apple Pie",
-        "fs": 75471
+        "k": {
+         "cal": 230,
+         "f": 11,
+         "c": 33,
+         "p": 2,
+         "sod": 100
+        }
        },
        {
         "n": "Chocolate Chip Cookie",
-        "fs": 33310
+        "k": {
+         "cal": 170,
+         "f": 8,
+         "c": 22,
+         "p": 2,
+         "sod": 95
+        }
        },
        {
         "n": "Coca-Cola",
-        "fs": 68428040,
         "sz": [
          {
           "l": "Small (16 oz)",
-          "x": 0.7619047619047619
+          "k": {
+           "cal": 200,
+           "f": 0,
+           "c": 53,
+           "fib": 0,
+           "sug": 53,
+           "p": 0,
+           "sod": 45
+          }
          },
          {
           "l": "Medium (21 oz)",
-          "x": 1
+          "k": {
+           "cal": 270,
+           "f": 0,
+           "c": 70,
+           "fib": 0,
+           "sug": 70,
+           "p": 0,
+           "sod": 65
+          }
          },
          {
           "l": "Large (30 oz)",
-          "x": 1.4285714285714286
+          "k": {
+           "cal": 390,
+           "f": 0,
+           "c": 101,
+           "fib": 0,
+           "sug": 101,
+           "p": 0,
+           "sod": 90
+          }
          }
         ],
         "szd": "Medium (21 oz)"
        },
        {
         "n": "Sweet Tea",
-        "fs": 68444392,
         "sz": [
          {
           "l": "Small (16 oz)",
-          "x": 0.7619047619047619
+          "k": {
+           "cal": 150,
+           "f": 0,
+           "c": 38,
+           "fib": 0,
+           "sug": 37,
+           "p": 1,
+           "sod": 15
+          }
          },
          {
           "l": "Medium (21 oz)",
-          "x": 1
+          "k": {
+           "cal": 200,
+           "f": 0,
+           "c": 50,
+           "fib": 0,
+           "sug": 49,
+           "p": 1,
+           "sod": 20
+          }
          },
          {
           "l": "Large (30 oz)",
-          "x": 1.4285714285714286
+          "k": {
+           "cal": 290,
+           "f": 0,
+           "c": 72,
+           "fib": 0,
+           "sug": 70,
+           "p": 1,
+           "sod": 30
+          }
          }
         ],
         "szd": "Medium (21 oz)"
@@ -5235,19 +6571,43 @@
       "items": [
        {
         "n": "Creamy Ranch Sauce",
-        "fs": 2988870
+        "k": {
+         "cal": 110,
+         "f": 12,
+         "c": 1,
+         "p": 0,
+         "sod": 210
+        }
        },
        {
         "n": "Sweet 'N Sour Sauce",
-        "fs": 63522
+        "k": {
+         "cal": 50,
+         "f": 0,
+         "c": 11,
+         "p": 0,
+         "sod": 160
+        }
        },
        {
         "n": "Tangy Barbeque Sauce",
-        "fs": 20677820
+        "k": {
+         "cal": 45,
+         "f": 0,
+         "c": 11,
+         "p": 0,
+         "sod": 260
+        }
        },
        {
         "n": "Honey Mustard Sauce",
-        "fs": 63521
+        "k": {
+         "cal": 60,
+         "f": 3,
+         "c": 8,
+         "p": 0,
+         "sod": 140
+        }
        },
        {
         "n": "Spicy Buffalo Sauce",
@@ -5301,43 +6661,94 @@
       "items": [
        {
         "n": "Crunchy Taco",
-        "fs": 44955
+        "k": {
+         "cal": 170,
+         "f": 9,
+         "c": 13,
+         "p": 7
+        }
        },
        {
         "n": "Crunchy Taco Supreme",
-        "fs": 32821
+        "k": {
+         "cal": 190,
+         "f": 10,
+         "c": 16,
+         "p": 8
+        }
        },
        {
         "n": "Nacho Cheese Doritos Locos Taco",
-        "fs": 68994926
+        "k": {
+         "cal": 170,
+         "f": 10,
+         "c": 13,
+         "p": 7
+        }
        },
        {
         "n": "Soft Taco (beef)",
-        "fs": 44956
+        "k": {
+         "cal": 180,
+         "f": 8,
+         "c": 18,
+         "p": 9
+        }
        },
        {
         "n": "Soft Taco (chicken)",
-        "fs": 550739
+        "k": {
+         "cal": 160,
+         "f": 5,
+         "c": 16,
+         "p": 12,
+         "sod": 510
+        }
        },
        {
         "n": "Cheesy Gordita Crunch",
-        "fs": 494534
+        "k": {
+         "cal": 480,
+         "f": 26,
+         "c": 44,
+         "p": 20
+        }
        },
        {
         "n": "Chalupa Supreme (beef)",
-        "fs": 48816
+        "k": {
+         "cal": 350,
+         "f": 20,
+         "c": 32,
+         "p": 12
+        }
        },
        {
         "n": "Chalupa Supreme (chicken)",
-        "fs": 48817
+        "k": {
+         "cal": 330,
+         "f": 17,
+         "c": 30,
+         "p": 15
+        }
        },
        {
         "n": "Double Stacked Taco",
-        "fs": 83499986
+        "k": {
+         "cal": 320,
+         "f": 16,
+         "c": 34,
+         "p": 10
+        }
        },
        {
         "n": "Spicy Potato Soft Taco",
-        "fs": 68996342
+        "k": {
+         "cal": 240,
+         "f": 11,
+         "c": 28,
+         "p": 5
+        }
        },
        {
         "n": "Soft Taco Supreme (beef)",
@@ -5373,35 +6784,78 @@
       "items": [
        {
         "n": "Bean Burrito",
-        "fs": 48830
+        "k": {
+         "cal": 360,
+         "f": 10,
+         "c": 54,
+         "p": 13,
+         "sod": 1080
+        }
        },
        {
         "n": "Beefy 5-Layer Burrito",
-        "fs": 683691
+        "k": {
+         "cal": 490,
+         "f": 18,
+         "c": 65,
+         "p": 17
+        }
        },
        {
         "n": "Cheesy Bean & Rice Burrito",
-        "fs": 30896
+        "k": {
+         "cal": 400,
+         "f": 16,
+         "c": 56,
+         "p": 9,
+         "sod": 950
+        }
        },
        {
         "n": "Burrito Supreme (beef)",
-        "fs": 49954
+        "k": {
+         "cal": 390,
+         "f": 14,
+         "c": 52,
+         "p": 16,
+         "sod": 1160
+        }
        },
        {
         "n": "Cheesy Double Beef Burrito",
-        "fs": 78342585
+        "k": {
+         "cal": 560,
+         "f": 25,
+         "c": 64,
+         "p": 20
+        }
        },
        {
         "n": "Grilled Cheese Burrito",
-        "fs": 39025284
+        "k": {
+         "cal": 690,
+         "f": 36,
+         "c": 68,
+         "p": 25
+        }
        },
        {
         "n": "Black Bean Grilled Cheese Burrito",
-        "fs": 83499993
+        "k": {
+         "cal": 680,
+         "f": 33,
+         "c": 72,
+         "p": 23
+        }
        },
        {
         "n": "Chicken Enchilada Burrito",
-        "fs": 73614708
+        "k": {
+         "cal": 370,
+         "f": 11,
+         "c": 50,
+         "p": 18
+        }
        },
        {
         "n": "Burrito Supreme (chicken)",
@@ -5446,35 +6900,80 @@
       "items": [
        {
         "n": "Crunchwrap Supreme",
-        "fs": 83500070
+        "k": {
+         "cal": 530,
+         "f": 20,
+         "c": 74,
+         "fib": 6,
+         "sug": 6,
+         "p": 15,
+         "sod": 1210
+        }
        },
        {
         "n": "Mexican Pizza",
-        "fs": 83500081
+        "k": {
+         "cal": 530,
+         "f": 27,
+         "c": 51,
+         "p": 19
+        }
        },
        {
         "n": "Cheese Quesadilla",
-        "fs": 68996327
+        "k": {
+         "cal": 440,
+         "f": 22,
+         "c": 43,
+         "p": 18
+        }
        },
        {
         "n": "Steak Quesadilla",
-        "fs": 55499
+        "k": {
+         "cal": 500,
+         "f": 24,
+         "c": 44,
+         "p": 26
+        }
        },
        {
         "n": "Nachos BellGrande",
-        "fs": 124375163
+        "k": {
+         "cal": 730,
+         "f": 38,
+         "c": 81,
+         "p": 17
+        }
        },
        {
         "n": "Cantina Chicken Bowl",
-        "fs": 80380042
+        "k": {
+         "cal": 580,
+         "f": 29,
+         "c": 55,
+         "fib": 11,
+         "p": 26,
+         "sod": 1320
+        }
        },
        {
         "n": "3-Cheese Chicken Flatbread Melt",
-        "fs": 83500036
+        "k": {
+         "cal": 320,
+         "f": 14,
+         "c": 30,
+         "p": 20
+        }
        },
        {
         "n": "Cheesy Roll Up",
-        "fs": 83500044
+        "k": {
+         "cal": 170,
+         "f": 8,
+         "c": 18,
+         "p": 8
+        }
        },
        {
         "n": "Chicken Quesadilla",
@@ -5519,48 +7018,83 @@
       "items": [
        {
         "n": "Nacho Fries",
-        "fs": 104457807,
         "sz": [
          {
           "l": "Regular",
-          "fs": 104457807
+          "k": {
+           "cal": 350,
+           "f": 21,
+           "c": 36,
+           "p": 4
+          }
          },
          {
           "l": "Large",
-          "fs": 83499965
+          "k": {
+           "cal": 500,
+           "f": 29,
+           "c": 52,
+           "p": 6
+          }
          }
         ],
         "szd": "Regular"
        },
        {
         "n": "Cheesy Fiesta Potatoes",
-        "fs": 49971
+        "k": {
+         "cal": 240,
+         "f": 12,
+         "c": 29,
+         "p": 3
+        }
        },
        {
         "n": "Black Beans & Rice",
-        "fs": 4843860
+        "k": {
+         "cal": 160,
+         "f": 4.5,
+         "c": 25,
+         "fib": 4,
+         "p": 4
+        }
        },
        {
         "n": "Crispy Chicken Nuggets (5 pc)",
-        "fs": 124374750,
         "ct": [
          5,
          "nugget",
          "nuggets"
-        ]
+        ],
+        "k": {
+         "cal": 320,
+         "f": 13,
+         "c": 25,
+         "p": 26
+        }
        },
        {
         "n": "Cinnamon Twists",
-        "fs": 52365
+        "k": {
+         "cal": 170,
+         "f": 6,
+         "c": 27,
+         "p": 2
+        }
        },
        {
         "n": "Cinnabon Delights (2 pack)",
-        "fs": 104457480,
         "ct": [
          2,
          "delight",
          "delights"
-        ]
+        ],
+        "k": {
+         "cal": 170,
+         "f": 11,
+         "c": 15,
+         "p": 2
+        }
        },
        {
         "n": "Chips and Nacho Cheese Sauce",
@@ -5587,11 +7121,21 @@
       "items": [
        {
         "n": "Breakfast Crunchwrap (bacon)",
-        "fs": 7238951
+        "k": {
+         "cal": 660,
+         "f": 40,
+         "c": 54,
+         "p": 21
+        }
        },
        {
         "n": "Breakfast Crunchwrap (sausage)",
-        "fs": 83500131
+        "k": {
+         "cal": 740,
+         "f": 49,
+         "c": 55,
+         "p": 21
+        }
        },
        {
         "n": "Breakfast Crunchwrap (steak)",
@@ -5743,21 +7287,40 @@
       "items": [
        {
         "n": "Classic Waffle",
-        "fs": 75582627
+        "k": {
+         "cal": 410,
+         "f": 18,
+         "c": 55,
+         "fib": 2,
+         "sug": 15,
+         "p": 8,
+         "sod": 870
+        }
        },
        {
         "n": "Pecan Waffle",
-        "fs": [
-         75582627,
-         75582863
-        ]
+        "k": {
+         "cal": 560,
+         "f": 33,
+         "c": 58,
+         "fib": 4,
+         "sug": 16,
+         "p": 10,
+         "sod": 870
+        }
        },
        {
         "n": "Chocolate Chip Waffle",
-        "fs": [
-         75582627,
-         75582866
-        ]
+        "k": {
+         "cal": 520,
+         "f": 24,
+         "c": 71,
+         "fib": 3,
+         "sug": 28,
+         "p": 9,
+         "sod": 870
+        },
+        "est": "Estimated from the chain's published component values"
        }
       ]
      },
@@ -5766,43 +7329,95 @@
       "items": [
        {
         "n": "Hashbrowns",
-        "fs": 75582875,
         "sz": [
          {
           "l": "Regular",
-          "fs": 75582875
+          "k": {
+           "cal": 190,
+           "f": 7,
+           "c": 29,
+           "fib": 3,
+           "sug": 0,
+           "p": 3,
+           "sod": 240
+          }
          },
          {
           "l": "Large",
-          "fs": 75582876
+          "k": {
+           "cal": 380,
+           "f": 14,
+           "c": 58,
+           "fib": 6,
+           "sug": 0,
+           "p": 6,
+           "sod": 480
+          }
          },
          {
           "l": "Triple",
-          "fs": 75582890
+          "k": {
+           "cal": 570,
+           "f": 21,
+           "c": 87,
+           "fib": 9,
+           "sug": 0,
+           "p": 9,
+           "sod": 720
+          }
          }
         ],
         "szd": "Regular"
        },
        {
         "n": "Hashbrowns, smothered & covered",
-        "fs": [
-         75582875,
-         75583291,
-         75582909
-        ],
-        "d": "Grilled onions and melted cheese"
+        "d": "Grilled onions and melted cheese",
+        "k": {
+         "cal": 255,
+         "f": 11,
+         "c": 32,
+         "fib": 4,
+         "sug": 1,
+         "p": 6,
+         "sod": 490
+        },
+        "est": "Estimated from the chain's published component values"
        },
        {
         "n": "Bacon, Egg & Cheese Hashbrown Bowl",
-        "fs": 139435483
+        "k": {
+         "cal": 795,
+         "f": 48,
+         "c": 60,
+         "fib": 6,
+         "sug": 2,
+         "p": 32,
+         "sod": 1620
+        }
        },
        {
         "n": "Sausage, Egg & Cheese Hashbrown Bowl",
-        "fs": 139435156
+        "k": {
+         "cal": 920,
+         "f": 60,
+         "c": 60,
+         "fib": 6,
+         "sug": 2,
+         "p": 34,
+         "sod": 1620
+        }
        },
        {
         "n": "Cheesesteak Melt Hashbrown Bowl",
-        "fs": 139435632
+        "k": {
+         "cal": 630,
+         "f": 30,
+         "c": 63,
+         "fib": 6,
+         "sug": 3,
+         "p": 27,
+         "sod": 1300
+        }
        },
        {
         "n": "Ham, Egg & Cheese Hashbrown Bowl",
@@ -5829,47 +7444,136 @@
       "items": [
        {
         "n": "Texas Cheesesteak Melt",
-        "fs": 75583311
+        "k": {
+         "cal": 650,
+         "f": 40,
+         "c": 42,
+         "fib": 3,
+         "sug": 6,
+         "p": 28,
+         "sod": 1400
+        }
        },
        {
         "n": "Texas Angus Patty Melt",
-        "fs": 75583320
+        "k": {
+         "cal": 730,
+         "f": 50,
+         "c": 42,
+         "fib": 3,
+         "sug": 6,
+         "p": 26,
+         "sod": 1160
+        }
        },
        {
         "n": "Texas Bacon, Egg & Cheese Melt",
-        "fs": 75583205
+        "k": {
+         "cal": 730,
+         "f": 51,
+         "c": 40,
+         "fib": 2,
+         "sug": 5,
+         "p": 26,
+         "sod": 1690
+        }
        },
        {
         "n": "Texas Grilled Chicken Melt",
-        "fs": 75583309
+        "k": {
+         "cal": 660,
+         "f": 35,
+         "c": 43,
+         "fib": 3,
+         "sug": 6,
+         "p": 41,
+         "sod": 2040
+        }
        },
        {
         "n": "Angus Cheeseburger Deluxe",
-        "fs": 75583333
+        "k": {
+         "cal": 620,
+         "f": 45,
+         "c": 30,
+         "fib": 2,
+         "sug": 6,
+         "p": 22,
+         "sod": 800
+        }
        },
        {
         "n": "Double Angus Cheeseburger Deluxe",
-        "fs": 75583336
+        "k": {
+         "cal": 890,
+         "f": 67,
+         "c": 30,
+         "fib": 2,
+         "sug": 6,
+         "p": 39,
+         "sod": 1110
+        }
        },
        {
         "n": "Bacon, Egg & Cheese Sandwich",
-        "fs": 75583202
+        "k": {
+         "cal": 410,
+         "f": 24,
+         "c": 27,
+         "fib": 1,
+         "sug": 4,
+         "p": 21,
+         "sod": 1100
+        }
        },
        {
         "n": "Sausage, Egg & Cheese Biscuit",
-        "fs": 75582951
+        "k": {
+         "cal": 650,
+         "f": 48,
+         "c": 35,
+         "fib": 1,
+         "sug": 2,
+         "p": 19,
+         "sod": 1470
+        }
        },
        {
         "n": "Chicken Biscuit",
-        "fs": 75582959
+        "k": {
+         "cal": 530,
+         "f": 28,
+         "c": 34,
+         "fib": 1,
+         "sug": 2,
+         "p": 35,
+         "sod": 1500
+        },
+        "est": "Estimated from the chain's published component values"
        },
        {
         "n": "BLT",
-        "fs": 75583697
+        "k": {
+         "cal": 275,
+         "f": 13.5,
+         "c": 28,
+         "fib": 2,
+         "sug": 4,
+         "p": 12,
+         "sod": 780
+        }
        },
        {
         "n": "Grilled Cheese",
-        "fs": 75583893
+        "k": {
+         "cal": 330,
+         "f": 21,
+         "c": 27,
+         "fib": 1,
+         "sug": 4,
+         "p": 9,
+         "sod": 870
+        }
        },
        {
         "n": "Texas Sausage, Egg & Cheese Melt",
@@ -5977,36 +7681,94 @@
       "items": [
        {
         "n": "2 Eggs, scrambled",
-        "fs": 75582619
+        "k": {
+         "cal": 180,
+         "f": 14,
+         "c": 2,
+         "fib": 0,
+         "sug": 2,
+         "p": 12,
+         "sod": 120
+        },
+        "est": "Estimated from the chain's published component values"
        },
        {
         "n": "Bacon (3 slices)",
-        "fs": 139435136,
         "ct": [
          3,
          "slice",
          "slices"
-        ]
+        ],
+        "k": {
+         "cal": 135,
+         "f": 12,
+         "c": 0,
+         "fib": 0,
+         "sug": 0,
+         "p": 9,
+         "sod": 510
+        },
+        "est": "Estimated from the chain's published component values"
        },
        {
         "n": "Sausage",
-        "fs": 75582687
+        "k": {
+         "cal": 130,
+         "f": 12,
+         "c": 0,
+         "fib": 0,
+         "sug": 0,
+         "p": 5,
+         "sod": 260
+        }
        },
        {
         "n": "Steak & Eggs",
-        "fs": 75582715
+        "k": {
+         "cal": 690,
+         "f": 40.5,
+         "c": 44,
+         "fib": 2,
+         "sug": 5,
+         "p": 38,
+         "sod": 1100
+        }
        },
        {
         "n": "T-Bone Steak",
-        "fs": 139435661
+        "k": {
+         "cal": 720,
+         "f": 37,
+         "c": 56,
+         "fib": 7,
+         "sug": 7,
+         "p": 42,
+         "sod": 930
+        }
        },
        {
         "n": "Pork Chops & Eggs",
-        "fs": 75582727
+        "k": {
+         "cal": 1080,
+         "f": 59.5,
+         "c": 44,
+         "fib": 2,
+         "sug": 5,
+         "p": 93,
+         "sod": 1850
+        }
        },
        {
         "n": "Biscuit & Sausage Gravy",
-        "fs": 75582937
+        "k": {
+         "cal": 480,
+         "f": 31,
+         "c": 43,
+         "fib": 2,
+         "sug": 2,
+         "p": 7,
+         "sod": 1380
+        }
        },
        {
         "n": "Chicken & Eggs",
@@ -6142,27 +7904,75 @@
       "items": [
        {
         "n": "Grits",
-        "fs": 3032042
+        "k": {
+         "cal": 90,
+         "f": 3,
+         "c": 16,
+         "fib": 1,
+         "sug": 0,
+         "p": 1,
+         "sod": 300
+        }
        },
        {
         "n": "Cheese Grits",
-        "fs": 75582939
+        "k": {
+         "cal": 140,
+         "f": 7,
+         "c": 17,
+         "fib": 1,
+         "sug": 1,
+         "p": 4,
+         "sod": 550
+        }
        },
        {
         "n": "Raisin Toast",
-        "fs": 3032029
+        "k": {
+         "cal": 300,
+         "f": 14,
+         "c": 38,
+         "fib": 2,
+         "sug": 16,
+         "p": 6,
+         "sod": 360
+        }
        },
        {
         "n": "White Toast",
-        "fs": 75582641
+        "k": {
+         "cal": 230,
+         "f": 13,
+         "c": 26,
+         "fib": 1,
+         "sug": 3,
+         "p": 4,
+         "sod": 370
+        }
        },
        {
         "n": "Texas Toast (1 slice)",
-        "fs": 86023086
+        "k": {
+         "cal": 200,
+         "f": 12,
+         "c": 19,
+         "fib": 1,
+         "sug": 2,
+         "p": 3,
+         "sod": 300
+        }
        },
        {
         "n": "Southern Pecan Pie",
-        "fs": 75583703
+        "k": {
+         "cal": 520,
+         "f": 27,
+         "c": 65,
+         "fib": 1,
+         "sug": 45,
+         "p": 4,
+         "sod": 280
+        }
        },
        {
         "n": "Wheat Toast",

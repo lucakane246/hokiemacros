@@ -802,6 +802,22 @@ body:not(.night) .hallsSec{display:none}
 #v-today .quietduo .label{font-size:11.5px!important;margin-top:6px!important}
 #v-today .quietduo .track{height:4px!important;margin-top:8px!important}
 #macroCard{cursor:pointer}
+.vlist{display:flex;flex-direction:column;gap:8px}
+.vg{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r-lg);overflow:hidden}
+.vhead{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;text-align:left;font:inherit;color:inherit}
+.vh{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vh b{font-size:16px;font-weight:650;letter-spacing:-.2px}
+.vh span{font-size:12.5px;color:var(--muted);font-weight:550}
+.vh em{font-style:normal;font-size:12.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.vchev{flex:none;color:var(--faint);transition:transform .25s var(--ease)}
+.vg.open .vchev{transform:rotate(180deg)}
+.vg.open .vh em{display:none}
+.vbody{display:none;border-top:1px solid var(--hair)}
+.vg.open .vbody{display:block}
+.vbody .list0 .food:first-child{border-top:none}
+.vsub{font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);padding:14px 16px 6px;border-top:1px solid var(--hair)}
+.vbody>.vsub:first-child{border-top:none}
+.vnone{padding:14px 16px;color:var(--muted);font-size:14px}
 </style>
 <style id="themes">
 /* ===== day look: flat and calm (night mode keeps its own look) ===== */
@@ -1440,7 +1456,6 @@ function doorStrip(n){
 // FoodPro lists stations ("Firegrill Southern Comfort", "Dolci e Caffe: Daily Crepe"...). Sections that start
 // with the same words belong to the same restaurant, so they're grouped under that name.
 const VENUE_NAMES={'Firegrill':'1872 Fire Grill','B37':"Burger '37",'Deets':"Deet's Place",'Corner':'Hokie Corner'};
-let venuePick=null;   // restaurant chosen in the current hall, or null for the list
 const cleanSec=n=>n.replace(/\s*:\s*|\s+[–-]\s+/g,' ').replace(/\s+/g,' ').trim();
 function venueGroups(sections){
   const has=n=>sections.some(s=>cleanSec(s.name)===n||cleanSec(s.name).startsWith(n+' '));
@@ -1461,21 +1476,72 @@ function venueGroups(sections){
   }
   return groups;
 }
-const VCOLORS=['#EE8A3C','#69C3B2','#E26D8F','#F2A95B','#8fb6ff','#5FCB8F','#c99bff','#B4466C'];
-function venueGrid(groups){
-  return `<div class="vgrid">${groups.map((g,i)=>`<button class="vcard pressable" style="--vc:${VCOLORS[i%VCOLORS.length]};animation-delay:${Math.min(i,10)*35}ms" onclick="pickVenue(${JSON.stringify(g.key).replace(/"/g,'&quot;')})">
-    <i>${esc(g.name.replace(/^[^A-Za-z0-9]*/,'').charAt(0))}</i><b>${esc(g.name)}</b><span>${g.count} item${g.count===1?'':'s'}</span></button>`).join('')}</div>`;
+// ---- a hall's restaurants/stations as one expandable list ----
+let VCARDS=[], vOpen=new Set();
+// Fold tiny or scattered stations into groups that make sense: yogurt, cereal, oatmeal and fruit
+// bars become one group, small dessert stations join "Desserts", and a station with a single item
+// joins the station listed before it.
+const V_THEMES=[
+  {name:'Yogurt, cereal & fruit',re:/yogurt|cereal|oatmeal|granola|fruit bar/i,any:true},
+  {name:'Desserts',re:/dessert|soft serve|ice cream|cobbler|brownie|sweets/i,max:4},
+];
+function regroupVenues(cards){
+  const out=[], theme={};
+  const subName=c=>c.sections.length===1?c.name:null;
+  const absorb=(into,c)=>{ for(const sec of c.sections) into.sections.push({...sec,name:c.sections.length===1?c.name:(sec.name==='Main menu'?c.name:`${c.name} ${sec.name.charAt(0).toLowerCase()+sec.name.slice(1)}`)}); into.count+=c.count; };
+  for(const c of cards){
+    if(c.x!=null){ out.push(c); continue; }
+    const t=V_THEMES.find(t=>t.re.test(c.name)&&(t.any||c.count<=t.max));
+    if(t){ if(!theme[t.name]){ theme[t.name]={key:'t:'+t.name,name:t.name,count:0,sections:[],theme:1}; out.push(theme[t.name]); }
+      absorb(theme[t.name],c); continue; }
+    out.push({...c,sections:c.sections.map(x=>({...x}))});
+  }
+  // a lone theme member keeps its own name
+  for(const g of out) if(g.theme&&g.sections.length===1){ g.name=g.sections[0].name; }
+  // one-item stations join their neighbour
+  for(let i=0;i<out.length;i++){ const c=out[i]; if(c.x!=null||c.theme||c.count>1||out.length<2) continue;
+    const j=i>0&&out[i-1].x==null?i-1:(i+1<out.length&&out[i+1].x==null?i+1:-1); if(j<0) continue;
+    const host=out[j]; if(host.sections.length===1&&host.sections[0].name!==host.name) host.sections[0]={...host.sections[0],name:host.name};
+    if(host.sections.length===1&&!host.sections[0].name) host.sections[0]={...host.sections[0],name:host.name};
+    absorb(host,c); out.splice(i,1); i--; }
+  return out;
 }
-function pickVenue(k){ venuePick=k; renderMenu(); document.querySelector('#v-dining').scrollTo({top:Math.max(0,$('menu').offsetTop-120),behavior:'smooth'}); }
-function venueBack(){ venuePick=null; renderMenu(); }
+function vPreview(c){
+  const names=c.x!=null?xRests(hall)[c.x].sections.flatMap(s=>s.items.map(i=>i.n)):c.sections.flatMap(s=>s.items.map(id=>DATA.items[id]?.n).filter(Boolean));
+  return names.slice(0,3).join(', ')+(names.length>3?'…':'');
+}
+function venueList(cards,label){
+  if(cards.length===1&&!vOpen.size) vOpen.add(cards[0].key);
+  return `<div class="vlist">${cards.map((c,i)=>{ const open=vOpen.has(c.key);
+    return `<div class="vg${open?' open':''}" id="vg${i}"><button class="vhead" onclick="toggleVenue(${i})" aria-expanded="${open}">
+      <div class="vh"><b>${esc(c.name)}</b><span>${c.count} item${c.count===1?'':'s'}${c.x!=null?' · nutrition from '+esc(xRests(hall)[c.x].nsrc||c.name):''}</span><em>${esc(vPreview(c))}</em></div>
+      <svg class="vchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="vbody">${open?venueBody(c):''}</div></div>`; }).join('')}</div>`;
+}
+function venueBody(c){
+  if(c.x!=null){ const r=xRests(hall)[c.x];
+    return r.sections.map((s,si)=>`${r.sections.length>1?`<div class="vsub">${esc(s.name)}</div>`:''}<div class="list0">${s.items.map((it,ii)=>xRow(it,c.x,si,ii)).join('')}</div>`).join(''); }
+  let secs=c.sections;
+  if(prefsActive()&&!showHidden) secs=secs.map(s=>({...s,items:s.items.filter(id=>{const x=DATA.items[id]; return !x||!conflicts(x.t,x.a).length;})})).filter(s=>s.items.length);
+  if(!secs.length) return `<div class="vnone">Nothing here matches your filters.</div>`;
+  return secs.map(s=>`${secs.length>1&&s.name&&s.name!=='Main menu'?`<div class="vsub">${esc(s.name)}</div>`:''}<div class="list0">${s.items.map(foodRow).join('')}</div>`).join('');
+}
+function toggleVenue(i){ const c=VCARDS[i], el=$('vg'+i); if(!c||!el) return;
+  const open=!vOpen.has(c.key); if(open) vOpen.add(c.key); else vOpen.delete(c.key);
+  el.classList.toggle('open',open); el.querySelector('.vhead').setAttribute('aria-expanded',open);
+  const body=el.querySelector('.vbody'); if(open&&!body.innerHTML) body.innerHTML=venueBody(c);
+  if(open) requestAnimationFrame(()=>{ const pg=$('v-dining'), r=el.getBoundingClientRect(); if(r.top<110||r.top>innerHeight*.6) pg.scrollBy({top:r.top-120,behavior:'smooth'}); });
+}
+function venueBack(){ vOpen.clear(); renderMenu(); }
 
 // ================= restaurants VT's menu system doesn't list (hand-entered menus) =================
 let VENUES=null;
 const xRests=h=>(VENUES&&VENUES.halls&&VENUES.halls[h])||[];
 function xRow(it,ri,si,ii,h){ const H=h?`,'${h}'`:'';
+  if(!it.k&&it.sz){ const z=it.sz.find(z=>z.l===it.szd)||it.sz[0]; if(z&&z.k) it={...it,k:z.k,szl:z.l}; }
   const opts=it.build?it.build.reduce((n,g)=>n+g.o.length,0):0, fid=it.fs?[].concat(it.fs).join('_'):'';
   return `<div class="food xfood"><div><div class="nm">${esc(it.n)}</div>${it.d?`<div class="xd">${esc(it.d)}</div>`:''}${it.sz?`<div class="xd">${esc(it.sz.map(z=>z.l).join(' · '))}</div>`:''}${it.k&&(it.est||it.note)?`<div class="xd">${esc(it.est||it.note)}</div>`:''}
-    <div class="kc">${it.price!=null?`<span class="pr">${money(it.price)}</span> · `:''}${it.k?`<span class="xn">${it.est?'≈':''}<b>${fmtN(it.k.cal)}</b> cal · ${Math.round(it.k.p)}P ${Math.round(it.k.c)}C ${Math.round(it.k.f)}F</span>`:fid?`<span class="xn" data-fs="${fid}">…</span>`:it.build&&it.build.every(g=>g.o.every(o=>o.k))?`<span class="xn"><b>${fmtN(xsum([...(it.base?[it.base.k]:[]),...it.build.filter(g=>g.req).map(g=>g.o[0].k)]).cal)}</b> cal basic · adds up as you build</span>`:`<span class="soon">Nutrition coming soon</span>`}</div>
+    <div class="kc">${it.price!=null?`<span class="pr">${money(it.price)}</span> · `:''}${it.k?`<span class="xn">${it.est?'≈':''}<b>${fmtN(it.k.cal)}</b> cal${it.szl?` (${esc(it.szl)})`:''} · ${Math.round(it.k.p)}P ${Math.round(it.k.c)}C ${Math.round(it.k.f)}F</span>`:fid?`<span class="xn" data-fs="${fid}">…</span>`:it.build&&it.build.every(g=>g.o.every(o=>o.k))?`<span class="xn"><b>${fmtN(xsum([...(it.base?[it.base.k]:[]),...it.build.filter(g=>g.req).map(g=>g.o[0].k)]).cal)}</b> cal basic · adds up as you build</span>`:`<span class="soon">Nutrition coming soon</span>`}</div>
     ${it.build?`<button class="xbuild" onclick="openXItem(${ri},${si},${ii}${H})">Build your own · ${it.build.length} steps, ${opts} choices ›</button>`:''}</div>
     <button class="plus" onclick="openXItem(${ri},${si},${ii}${H})" aria-label="Log ${esc(it.n)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
 }
@@ -1536,6 +1602,7 @@ async function xFood(r,si,ri,ii){
   const it=r.sections[si].items[ii], sec=r.sections[si].name;
   if(it.sz){
     let base=it.k||null, src='X';
+    if(!base){ const z=it.sz.find(z=>z.l===it.szd)||it.sz[0]; if(z&&z.k) base=z.k; }
     if(!base&&it.fs){ const b=await fsAbs(it.fs); if(!b) return null; base=b.abs; src='F'; }
     const sk={};
     for(const z of it.sz){
@@ -1551,7 +1618,7 @@ async function xFood(r,si,ri,ii){
 }
 function openXItem(ri,si,ii,h){
   const r=xRests(h||hall)[ri], it=r.sections[si].items[ii], label=`${r.name} ${it.n}`;
-  if((it.k||it.fs)&&!it.build){ const slow=setTimeout(()=>toast('Loading nutrition…'),240);
+  if((it.k||it.fs||(it.sz&&it.sz.some(z=>z.k)))&&!it.build){ const slow=setTimeout(()=>toast('Loading nutrition…'),240);
     xFood(r,si,ri,ii).then(f=>{ clearTimeout(slow); if(!f) return toast('Couldn’t load nutrition. Check your connection and try again.');
       addMeal=mealNow(); addDate=todayISO(); showDetail(f,{standalone:true}); }); return; }
   if(!it.build) return openQuickAdd(null,null,label,`${it.price!=null?money(it.price)+' at ':'From '}${r.name}. Nutrition for ${r.name} arrives soon; for now, enter what you know.`);
@@ -1622,7 +1689,7 @@ function renderDining(){
   seg.insertAdjacentHTML('beforeend',meals.map((m,i)=>`<button data-i="${i}" onclick="setPeriod(${i})">${esc(m.meal)}</button>`).join(''));
   setPeriod(Math.min(mealIdx,Math.max(0,meals.length-1)));
 }
-function selectHall(n){ if(n!==hall) venuePick=null; hall=n; mealIdx=pickMealFor(n); renderDining(); }
+function selectHall(n){ if(n!==hall) vOpen.clear(); hall=n; mealIdx=pickMealFor(n); renderDining(); }
 function setPeriod(i){ mealIdx=i; $('thumb').style.transform=`translateX(${i*100}%)`; document.querySelectorAll('#periods button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i)); renderMenu(); }
 function foodRow(id){
   const x=DATA.items[id]; if(!x) return ''; const bad=conflicts(x.t,x.a);
@@ -1658,18 +1725,9 @@ function renderMenu(){
         const nm=g.sections.length>1?(strip?(sec.name==='Main menu'?g.name:sec.name):orig):g.name;
         return {key:'s:'+g.key+'|'+sec.name,name:nm,count:sec.items.length,sections:[{...sec,name:nm}]}; }));
     }
-    if(cards){
-      const g=venuePick&&cards.find(x=>x.key===venuePick)||(cards.length===1?cards[0]:null);
-      if(g&&g.x!=null){ const r=xr[g.x];
-        m.innerHTML=(cards.length>1?`<button class="vback pressable" onclick="venueBack()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>All restaurants</button>`:'')
-          +`<h3 class="vtitle">${esc(r.name)}</h3><p class="xsrc">${r.nsrc?`${r.basis?'VT prices coming soon. ':''}Nutrition from ${esc(r.nsrc)}.${r.sections.some(x=>x.items.some(i=>i.fs))?` Some items: ${FS_BADGE.replace('class="fsbadge"','class="fsinline"')}`:''}`:r.sections.some(x=>x.items.some(i=>i.fs))?`${r.basis?`Based on ${esc(r.basis)}. VT prices coming soon.`:`Prices from ${esc(r.source||"the restaurant")}.`} Nutrition: ${FS_BADGE.replace('class="fsbadge"','class="fsinline"')}`:r.basis?`Based on ${esc(r.basis)}. VT prices and nutrition coming soon.`:`Prices from ${esc(r.source||"the restaurant")}. Nutrition coming soon.`}</p>`
-          +r.sections.map((s,si)=>`<div class="station">${esc(s.name)}</div><div class="card list0">${s.items.map((it,ii)=>xRow(it,g.x,si,ii)).join('')}</div>`).join('');
-        fillXNutrition();
-        return; }
-      if(!g){ venuePick=null; m.innerHTML=`<div class="station">${label==='restaurants'?'Restaurants':'Stations'}</div>`+venueGrid(cards); return; }
-      sections=g.sections.length===1&&label==='stations'?[{...g.sections[0],name:''}]:g.sections;
-      head=`<button class="vback pressable" onclick="venueBack()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>All ${label}</button><h3 class="vtitle">${esc(g.name)}</h3>`;
-    } }
+    if(cards&&cards.length>1){ VCARDS=regroupVenues(cards); m.innerHTML=venueList(VCARDS,label); return; }
+    if(cards&&cards.length===1){ VCARDS=cards; if(cards[0].x!=null){ m.innerHTML=venueList(VCARDS,label); return; } sections=cards[0].sections; }
+  }
   let hidden=0;
   if(prefsActive()&&!showHidden) sections=sections.map(s=>{const keep=s.items.filter(id=>{const x=DATA.items[id]; const ok=!x||!conflicts(x.t,x.a).length; if(!ok) hidden++; return ok}); return {...s,items:keep}}).filter(s=>s.items.length);
   else if(prefsActive()) sections.forEach(s=>s.items.forEach(id=>{const x=DATA.items[id]; if(x&&conflicts(x.t,x.a).length) hidden++;}));
@@ -1737,7 +1795,7 @@ function venueIndex(){
   const seen=new Set(), out=[], hallName=h=>{ const L=(DATA&&DATA.locations)||[]; const x=L.find(l=>String(l.id||l.num)===h); return x?x.name:''; };
   for(const h in VENUES.halls) VENUES.halls[h].forEach((r,ri)=>r.sections.forEach((sec,si)=>sec.items.forEach((it,ii)=>{
     const key=r.name+'|'+it.n; if(seen.has(key)) return; seen.add(key);
-    const k=it.k||null, fid=it.fs?[].concat(it.fs).join('_'):'';
+    const zd=it.sz&&(it.sz.find(z=>z.l===it.szd)||it.sz[0]), k=it.k||(zd&&zd.k)||null, fid=it.fs?[].concat(it.fs).join('_'):'';
     out.push({id:'v:'+key,n:it.n,b:r.name,where:hallName(h),venue:[ri,si,ii,h],fid,k:k&&it.g?Object.fromEntries(Object.entries(k).map(([a,v])=>[a,v*100/it.g])):k,
       u:[[it.sz?(it.szd||it.sz[0].l):`1 ${it.ct?'order':unitFor(it.n,sec.name)}`,it.g||100]],r:1,vr:1,build:!!it.build,_h:norm(it.n+' '+r.name+' '+(it.d||''))});
   })));
@@ -1889,7 +1947,7 @@ async function quickAdd(i,btn){
   let f=x;
   if(x.items){ for(const it of x.items) addEntry(date,meal,it.f,it.serv,it.qty); return quickDone(btn,`${x.n} · ${fmtN(mealNut(x).cal)} cal`,meal,x.items.length); }
   if(x.vr){ const [ri,si,ii,h]=x.venue, r=xRests(h)[ri], it=r.sections[si].items[ii];
-    if(!(it.k||it.fs)||it.build) return openDetail(i);
+    if(!(it.k||it.fs||(it.sz&&it.sz.some(z=>z.k)))||it.build) return openDetail(i);
     btn.classList.add('busy'); f=await xFood(r,si,ri,ii); btn.classList.remove('busy');
     if(!f) return toast('Couldn’t load nutrition. Check your connection.'); }
   const ls=lastServOf(f), serv=ls?ls.serv:defaultServing(f), qty=ls?ls.qty:1;
@@ -1922,7 +1980,7 @@ function showDetail(f,opts={}){
     if(!servs.some(x=>x.label===e.serv.label)){ servs.unshift({label:e.serv.label,g:e.serv.g}); si=0; } }
   detail={f,servs,si,qty,standalone:opts.standalone,entry:opts.entry||null};
   $('dName').textContent=f.n;
-  $('dSrc').innerHTML=f.dk?`<span class="rb dk">Drink</span>${esc(f.b||'')}`:f.my?`<span class="rb my">My food</span>${f.b?esc(f.b):''}`:(f.vt?'<span class="rb vt">VT Dining</span>':f.r?'<span class="rb rs">Restaurant</span>':'<span class="rb us">USDA</span>')+(f.vt||f.b?srcLabel(f):esc(f.cat||''));
+  $('dSrc').innerHTML=f.dk?`<span class="rb dk">Drink</span>${esc(f.b||'')}`:f.my?`<span class="rb my">My food</span>${f.b?esc(f.b):''}`:(f.vt?'<span class="rb vt">VT Dining</span>':(f.r||f.src==='X')?'<span class="rb rs">Restaurant</span>':'<span class="rb us">USDA</span>')+(f.vt||f.b?srcLabel(f):esc(f.cat||''));
   $('dServ').innerHTML=servs.map((s,i)=>`<option value="${i}">${esc(s.label)}${s.g&&!f.nog&&!/^\d+(\.\d+)? (g|oz)$/.test(s.label)?` (${Math.round(s.g)} g)`:''}</option>`).join('');
   $('dServ').value=si; $('dQty').value=+(+qty).toFixed(3); $('dQtyBtn').textContent=qtyLabel(qty); document.body.classList.remove('qw-open');
   $('dMeal').innerHTML=MEALS.map(m=>`<option ${m===meal?'selected':''}>${m}</option>`).join('');
