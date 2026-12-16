@@ -2015,12 +2015,7 @@ async function menuQuickAdd(btn,id,xr){
     if(it.build||!(it.k||it.fs||(it.sz&&it.sz.some(z=>z.k)))) return openXItem(ri,si,ii,h);   // needs choices: open the sheet
     btn.classList.add('busy'); f=await xFood(r,si,ri,ii); btn.classList.remove('busy');
     if(!f) return toast('Couldn’t load nutrition. Check your connection.'); }
-  if(!f) return;
-  const date=todayISO(), meal=mealNow(), ls=lastServOf(f), serv=ls?ls.serv:defaultServing(f), qty=ls?ls.qty:1;
-  addEntry(date,meal,f,serv,qty);
-  btn.classList.add('done'); setTimeout(()=>btn.classList.remove('done'),1300);
-  const list=dayRec(date).meals[meal]||[], added=list.slice(-1).map(e=>e.id);
-  undoToast(`Added ${f.n} · ${fmtN(per(f,serv,qty).cal||0)} cal to ${meal}`,()=>{ for(const e of added) deleteEntry(e,true); });
+  quickLog(btn,f);
 }
 function openDiningItem(id,h){
   const f=diningFood(id,h); if(!f) return; h=h||hall;
@@ -3896,10 +3891,23 @@ function drinkFood(id,n,per,u,extra={}){   // per = nutrition for 100 "units" of
 }
 const per100=(x,oz)=>({cal:x.cal*100/oz,p:(x.p||0)*100/oz,c:x.c*100/oz,alc:(x.alc??alcG(oz,x.abv))*100/oz});
 function logDrink(food){ addMeal=mealNow(); addDate=todayISO(); showDetail(food,{standalone:true}); }
-function openBeer(i,list){ const x=(list==='s'?SELTZERS:BEERS)[i];
-  logDrink(drinkFood((list||'b')+i,x.n,per100(x,12),list==='s'?SELTZER_SIZES:CAN_SIZES)); }
-function openWine(i){ const x=WINES[i]; logDrink(drinkFood('w'+i,x.n,per100(x,5),WINE_SIZES)); }
-function openCocktail(i){ const x=COCKTAILS[i]; logDrink(drinkFood('c'+i,x.n,x,[[x.ct?'1 '+x.ct:'1 drink',100]],{note:x.d})); }
+const dkBeer=(i,list)=>{ const x=(list==='s'?SELTZERS:BEERS)[i]; return drinkFood((list||'b')+i,x.n,per100(x,12),list==='s'?SELTZER_SIZES:CAN_SIZES); };
+const dkWine=i=>{ const x=WINES[i]; return drinkFood('w'+i,x.n,per100(x,5),WINE_SIZES); };
+const dkCocktail=i=>{ const x=COCKTAILS[i]; return drinkFood('c'+i,x.n,x,[[x.ct?'1 '+x.ct:'1 drink',100]],{note:x.d}); };
+const dkMix=x=>{ const s={liq:x.liq,shots:x.shots||1,mix:{...x.mix}}, t=dbTotals(s), key=s.liq+s.shots+Object.entries(s.mix).map(([k,a])=>k+a[0]).sort().join('');
+  return drinkFood('b:'+key,x.n||dbName(s),t,[['1 drink',100]]); };
+function openBeer(i,list){ logDrink(dkBeer(i,list)); }
+function openWine(i){ logDrink(dkWine(i)); }
+function openCocktail(i){ logDrink(dkCocktail(i)); }
+// the + on any row: log the usual serving straight away (check, buzz, undo) — like MyFitnessPal
+function quickLog(btn,f){
+  if(!f) return; const date=todayISO(), meal=mealNow(), ls=lastServOf(f), serv=ls?ls.serv:defaultServing(f), qty=ls?ls.qty:1;
+  addEntry(date,meal,f,serv,qty);
+  if(btn){ btn.classList.add('done'); setTimeout(()=>btn.classList.remove('done'),1300); }
+  const added=(dayRec(date).meals[meal]||[]).slice(-1).map(e=>e.id);
+  undoToast(`Added ${f.n} · ${fmtN(per(f,serv,qty).cal||0)} cal to ${meal}`,()=>{ for(const e of added) deleteEntry(e,true); });
+  if(STORE.night&&cur==='out') setTimeout(renderTonight,50);
+}
 
 // ---------- build your own ----------
 function dbTotals(s=db){
@@ -3955,8 +3963,8 @@ function outTab(t,quiet){
   renderOutBody(); if(!quiet&&cur==='out') $('v-out').scrollTo({top:Math.max(0,Math.min($('v-out').scrollTop,$('outSeg').offsetTop-70)),behavior:'smooth'});
 }
 function renderOut(){ renderTonight(); outTab(outSeg,1); }
-const nRow=(label,sub,cal,on,extra='')=>`<div class="food xfood" onclick="${on}" style="cursor:pointer"><div><div class="nm">${esc(label)}${extra}</div>${sub?`<div class="xd">${esc(sub)}</div>`:''}<div class="kc"><span class="xn"><b>${fmtN(cal)}</b> cal</span></div></div>
-  <button class="plus" aria-label="Log ${esc(label)}" onclick="event.stopPropagation();${on}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+const nRow=(label,sub,cal,on,extra='',q='')=>`<div class="food xfood tap" onclick="${on}"><div><div class="nm">${esc(label)}${extra}</div>${sub?`<div class="xd">${esc(sub)}</div>`:''}<div class="kc"><span class="xn"><b>${fmtN(cal)}</b> cal</span></div></div>
+  <button class="plus" aria-label="Quick add ${esc(label)}" onclick="event.stopPropagation();${q?`quickLog(this,${q})`:on}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
 const stdTag=a=>`<span class="drk">${(a/14).toFixed(1)} std</span>`;
 function placeCard(p){
   const st=nStatus(p), w=placeWalk(p), cls=!st.known?'':st.open?(st.soon?'soon':'on'):'off';
@@ -3973,12 +3981,12 @@ function renderOutBody(){
   if(outSeg==='food'){
     if(outPlace) return renderPlaceMenu();
     box.innerHTML=`<div class="card list0">${byOpen(NPLACES.filter(p=>p.kind==='food')).map(placeCard).join('')}</div>`; return; }
-  const mixed=MIXED.map((x,i)=>{ const t=dbTotals({liq:x.liq,shots:1,mix:x.mix}); return nRow(x.n,Object.entries(x.mix).map(([k,a])=>`${a==='full'?'':AMT_N[a].toLowerCase()+' '}${MX[k].n.toLowerCase()}`).join(' · '),t.cal,`openDrinkBuilder(MIXED[${i}])`,stdTag(t.alc)); }).join('');
-  const shots=LIQ.map((l,i)=>nRow(`Shot of ${l.short||l.n.toLowerCase()}`,'1.5 oz',l.cal,`openDrinkBuilder({n:'Shot of ${(l.short||l.n.toLowerCase()).replace(/'/g,"\\'")}',liq:'${l.id}',shots:1,mix:{}})`)).join('');
-  const cocktails=COCKTAILS.map((x,i)=>nRow(x.n,x.d,x.cal,`openCocktail(${i})`,stdTag(x.alc))).join('');
-  const beers=BEERS.map((x,i)=>nRow(x.n,`12 oz · ${x.abv}%`,x.cal,`openBeer(${i})`)).join('');
-  const selt=SELTZERS.map((x,i)=>nRow(x.n,`12 oz · ${x.abv}%`,x.cal,`openBeer(${i},'s')`)).join('');
-  const wine=WINES.map((x,i)=>nRow(x.n,'5 oz glass',x.cal,`openWine(${i})`)).join('');
+  const mixed=MIXED.map((x,i)=>{ const t=dbTotals({liq:x.liq,shots:1,mix:x.mix}); return nRow(x.n,Object.entries(x.mix).map(([k,a])=>`${a==='full'?'':AMT_N[a].toLowerCase()+' '}${MX[k].n.toLowerCase()}`).join(' · '),t.cal,`openDrinkBuilder(MIXED[${i}])`,stdTag(t.alc),`dkMix(MIXED[${i}])`); }).join('');
+  const shots=LIQ.map((l,i)=>nRow(`Shot of ${l.short||l.n.toLowerCase()}`,'1.5 oz',l.cal,`openDrinkBuilder({n:'Shot of ${(l.short||l.n.toLowerCase()).replace(/'/g,"\\'")}',liq:'${l.id}',shots:1,mix:{}})`,'',`dkMix({liq:'${l.id}',shots:1,mix:{}})`)).join('');
+  const cocktails=COCKTAILS.map((x,i)=>nRow(x.n,x.d,x.cal,`openCocktail(${i})`,stdTag(x.alc),`dkCocktail(${i})`)).join('');
+  const beers=BEERS.map((x,i)=>nRow(x.n,`12 oz · ${x.abv}%`,x.cal,`openBeer(${i})`,'',`dkBeer(${i})`)).join('');
+  const selt=SELTZERS.map((x,i)=>nRow(x.n,`12 oz · ${x.abv}%`,x.cal,`openBeer(${i},'s')`,'',`dkBeer(${i},'s')`)).join('');
+  const wine=WINES.map((x,i)=>nRow(x.n,'5 oz glass',x.cal,`openWine(${i})`,'',`dkWine(${i})`)).join('');
   box.innerHTML=(outBar?`<div class="nat"><span>Logging drinks at <b>${esc(atBar())}</b></span><button onclick="outBar=null;renderOutBody()">Clear</button></div>`:'')
     +`<button class="nbuild big pressable" onclick="openDrinkBuilder()"><span class="ng"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l-6 8v6M9 20h8M13 12 7 6"/></svg></span><span><b>Build your own drink</b><span>Pick the liquor, single / double / triple, and your mixer. Exact calories in seconds.</span></span><svg class="nchev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>`
     +`<div class="vlist">`+[['mixed','Mixed drinks',MIXED.length,'Vodka soda, vodka cran, rum & coke…',mixed],['shots','Shots',LIQ.length,'Vodka, tequila, whiskey, rum…',shots],
