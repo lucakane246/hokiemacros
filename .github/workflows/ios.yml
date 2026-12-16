@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['ios-app/**', '.github/workflows/ios.yml', 'scripts/ios_native.rb', 'scripts/revoke_dev_certs.rb', 'index.html', 'icons/**', 'campus*', 't1/**', 't2/**', 'o1/**', 'o2/**', 'data/foods.json', 'data/walk.json']
+    paths: ['ios-app/**', '.github/workflows/ios.yml', 'scripts/ios_native.rb', 'scripts/revoke_dev_certs.rb', 'index.html', 'icons/**', 'campus*', 't1/**', 't2/**', 'o1/**', 'o2/**', 'data/foods.json', 'data/walk.json', 'data/outer.json']
 
 permissions:
   contents: write
