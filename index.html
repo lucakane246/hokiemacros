@@ -41,12 +41,14 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 /* ---------- pages + transitions ---------- */
 .page{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:430px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
   padding:calc(var(--safe-t) + 54px) 16px calc(var(--tabbar) + var(--safe-b) + 28px);
-  background:radial-gradient(130% 55% at 50% -12%,rgba(138,36,71,.55),rgba(138,36,71,.12) 45%,transparent 70%),var(--bg);
-  background-attachment:local;
+  background:var(--bg);
   opacity:0;pointer-events:none;transform:translate3d(var(--from,24px),0,0) scale(.985);
   transition:opacity .16s ease,transform .22s var(--ease)}
 .page:not(.active):not(.leaving){visibility:hidden;content-visibility:hidden}
 .page.active{opacity:1;pointer-events:auto;transform:none;z-index:2}
+.page::before{content:'';position:absolute;left:0;right:0;top:0;height:min(70vh,560px);z-index:-1;pointer-events:none;
+  background:radial-gradient(130% 78% at 50% -17%,rgba(138,36,71,.55),rgba(138,36,71,.12) 45%,transparent 70%)}
+#v-map::before{display:none}
 /* Home screen app: iOS draws a solid status bar above the page, so fade the page's top into the same color
    instead of starting the maroon glow right under it. */
 /* Home screen app: soften the edge where the map meets iOS's solid status bar */
@@ -226,7 +228,7 @@ body.sheet-open .fab svg{transform:rotate(135deg)}
 .scrim{position:fixed;inset:0;z-index:15;background:rgba(5,2,4,.62);opacity:0;pointer-events:none;transition:opacity .22s}
 body.sheet-open .scrim{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;margin:0 auto;max-width:430px;bottom:0;z-index:16;background:var(--surface);border-radius:28px 28px 0 0;border:1px solid var(--hair-2);border-bottom:none;
-  padding:10px 18px calc(var(--tabbar) + var(--safe-b) + 18px);transform:translateY(105%);transition:transform .34s var(--ease)}
+  padding:10px 18px calc(var(--tabbar) + var(--safe-b) + 18px);transform:translateY(105%);transition:transform .28s var(--ease)}
 body.sheet-open .sheet{transform:none}
 .grab{width:38px;height:5px;background:var(--surface-3);border-radius:3px;margin:0 auto 18px}
 .sheet h4{font-size:13px;font-weight:700;color:var(--muted);margin:0 4px 12px;letter-spacing:.3px;text-transform:uppercase}
@@ -768,6 +770,14 @@ body.night #recCard{display:none!important}
 .qadd{position:relative}.qadd.busy{opacity:.5}
 .rb.dk{background:rgba(168,85,247,.2);color:#d8b4fe}
 .drk{font-size:11.5px;font-weight:700;color:#d8b4fe;background:rgba(168,85,247,.16);padding:2px 7px;border-radius:99px;margin-left:6px;white-space:nowrap}
+/* ---- press feedback: every tappable thing reacts the moment a finger lands ---- */
+button,[onclick],a,label,.row,.rrow,.chip,.mchip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,[onclick]:not(.page):not(section){transition:transform .14s cubic-bezier(.3,.7,.4,1.4),filter .14s,background-color .14s,color .3s,opacity .2s}
+button:active:not(:disabled),[onclick]:active:not(.page):not(section):not(.row):not(.rrow){transform:scale(.96);filter:brightness(1.18);transition-duration:.06s}
+.logbtn:active,.mchip:active,.lok:active,.chip:active{transform:scale(.92)}
+nav .tab:active svg{transform:scale(.84)}nav .tab svg{transition:transform .16s cubic-bezier(.3,.7,.4,1.6)}
+nav .tab.on svg{animation:tabpop .32s cubic-bezier(.3,.7,.4,1.6)}@keyframes tabpop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){button,[onclick]{transition:none}nav .tab.on svg{animation:none}}
 </style>
 </head>
 <body>
@@ -1145,6 +1155,14 @@ function swapMacros(){ macPct=!macPct; $('swapBtn').classList.toggle('flip',macP
 // Inside the iPhone/Android app the files ship with the app; menus that change daily still come
 // fresh from the website, with the copy inside the app as a fallback when there's no signal.
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+// ---- feel: iOS only shows :active press styles once a touch listener exists; haptics in the iPhone app ----
+document.addEventListener('touchstart',()=>{},{passive:true});
+function buzz(kind){ const H=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics; if(!H) return;
+  try{ kind==='ok'?H.notification({type:'SUCCESS'}):kind==='sel'?H.selectionChanged():H.impact({style:kind==='med'?'MEDIUM':'LIGHT'}); }catch(e){} }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('button,[onclick]'); if(!t) return;
+  if(t.matches('nav .tab, .lok, .fclose')) buzz('light');
+  else if(t.matches('.mchip, .chip, .seg button, [role=tab]')) buzz('sel');
+  else if(t.matches('#fSave, .logbtn, .primary')) buzz('med'); },true);
 const SITE='https://lucakane246.github.io/hokiemacros/';
 async function fetchLive(path){
   if(NATIVE){ try{ const c=new AbortController(), t=setTimeout(()=>c.abort(),6000);
@@ -1412,7 +1430,7 @@ async function xFood(r,si,ri,ii){
 }
 function openXItem(ri,si,ii,h){
   const r=xRests(h||hall)[ri], it=r.sections[si].items[ii], label=`${r.name} ${it.n}`;
-  if((it.k||it.fs)&&!it.build){ const slow=setTimeout(()=>toast('Loading nutrition…'),350);
+  if((it.k||it.fs)&&!it.build){ const slow=setTimeout(()=>toast('Loading nutrition…'),240);
     xFood(r,si,ri,ii).then(f=>{ clearTimeout(slow); if(!f) return toast('Couldn’t load nutrition. Check your connection and try again.');
       addMeal=mealNow(); addDate=todayISO(); showDetail(f,{standalone:true}); }); return; }
   if(!it.build) return openQuickAdd(null,null,label,`${it.price!=null?money(it.price)+' at ':'From '}${r.name}. Nutrition for ${r.name} arrives soon; for now, enter what you know.`);
@@ -1421,7 +1439,7 @@ function openXItem(ri,si,ii,h){
     body:it.build.map(g=>`<div class="xgrp"><div class="xgh"><b>${esc(g.g)}</b><span class="${g.req?'req':''}">${esc(g.rule)}${g.req?' · required':''}</span></div>
       <div class="xopts">${g.o.map(o=>`<span>${esc(o.n)}${o.p?` <em>+${money(o.p)}</em>`:''}</span>`).join('')}</div></div>`).join('')
       +`<p class="fnote">Nutrition for ${esc(r.name)} is on the way. Until then you can log it with your own numbers.</p>`,
-    onSave:()=>{ setTimeout(()=>openQuickAdd(null,null,label),380); }});
+    onSave:()=>{ setTimeout(()=>openQuickAdd(null,null,label),240); }});
 }
 
 
@@ -1453,7 +1471,7 @@ function openBuilder(r,it){
       const miss=it.build.find((g,gi)=>g.req&&!xb.sel[gi].length); if(miss){ toast(`Pick a ${miss.g.toLowerCase()}`); return false; }
       const picks=it.build.flatMap((g,gi)=>xb.sel[gi].map(oi=>g.o[oi].n)).filter(n=>!/^No /.test(n));
       const k=xsum(xbKs()), food={id:'xb'+Date.now(),n:`${it.n}${picks.length?' · '+picks.slice(0,4).join(', ')+(picks.length>4?'…':''):''}`,b:r.name,k,u:menuServs(it,'',100),nog:true,src:'X'};
-      addMeal=mealNow(); addDate=todayISO(); setTimeout(()=>showDetail(food,{standalone:true}),380);
+      addMeal=mealNow(); addDate=todayISO(); setTimeout(()=>showDetail(food,{standalone:true}),240);
     }});
 }
 
@@ -1653,7 +1671,7 @@ function openAdd(meal,date){
   document.body.classList.add('add-open');
   renderAddMeal(); setAddTab(addTab);
   $('addTitle').textContent=addDate===todayISO()?'Add food':'Add food · '+relDay(addDate);
-  const inp=$('addInput'); inp.value=addQ; setTimeout(()=>inp.focus(),380);
+  const inp=$('addInput'); inp.value=addQ; setTimeout(()=>inp.focus(),240);
   renderResults(); loadFoods().then(()=>renderResults());
 }
 function closeAdd(){ if(builder&&builder.picking){ pickDone(); return; } document.body.classList.remove('add-open'); closeDetail(); $('addInput').blur(); }
@@ -1811,7 +1829,7 @@ function renderDetail(first){
     +(f.vt&&f.al!=null?`<div><span>Contains</span><b>${esc(allergensOf(f.al).join(', ')||'No major allergens listed')}</b></div>`:'')
     +(f.dk&&f.k.alc?(()=>{const sv=servs[detail.si], a=f.k.alc*(sv.g||100)/100*detail.qty; return `<div><span>Alcohol</span><b>${a.toFixed(1)} g · ${(a/14).toFixed(1)} standard drink${Math.abs(a/14-1)<.05?'':'s'}</b></div>`})():'')
     +priceRowHTML(f)
-    +(f.my&&!detail.entry&&STORE.myFoods.some(x=>x.id===f.id)?`<div class="dedit"><button onclick="closeDetail();setTimeout(()=>openFoodForm('${f.id}'),350)">Edit or delete this food</button></div>`:'')
+    +(f.my&&!detail.entry&&STORE.myFoods.some(x=>x.id===f.id)?`<div class="dedit"><button onclick="closeDetail();setTimeout(()=>openFoodForm('${f.id}'),240)">Edit or delete this food</button></div>`:'')
     +(f.vt&&prefsActive()&&conflicts(f.tags,f.al).length?`<div class="dwarn"><span>Doesn’t match your filters</span><b>${esc(conflicts(f.tags,f.al).join(' · '))}</b></div>`:'');
   if(first) $('dRing').querySelectorAll('circle').forEach((c,i)=>{ if(!i) return; c.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:c.getAttribute('stroke-dasharray')}],{duration:700,easing:'cubic-bezier(.22,.9,.24,1)'}); });
 }
@@ -1921,7 +1939,7 @@ function addEntry_(date,meal,f,serv,qty){
   const ks=Object.keys(STORE.lastServ); if(ks.length>300) delete STORE.lastServ[ks[0]];
   rememberRecent(f); saveStore(); refreshLog();
 }
-function addEntry(...a){ keepData(); return addEntry_(...a); }
+function addEntry(...a){ keepData(); buzz('ok'); return addEntry_(...a); }
 function findEntry(id){ for(const [d,day] of Object.entries(STORE.days)) for(const [m,list] of Object.entries(day.meals||{})){ const i=list.findIndex(e=>e.id===id); if(i>=0) return {d,m,i,list,e:list[i]}; } return null; }
 function deleteEntry(id,silent){ const r=findEntry(id); if(!r) return; r.list.splice(r.i,1); saveStore(); refreshLog(); if(!silent) undoToast(`Removed ${r.e.f.n}`,()=>{ (dayRec(r.d).meals[r.m]=dayRec(r.d).meals[r.m]||[]).splice(r.i,0,r.e); saveStore(); refreshLog(); }); }
 function copyMeal(from,to,meal){
@@ -1987,7 +2005,7 @@ let mealSheet=null;
 function openMealSheet(d,m){
   mealSheet={d,m,view:'meal'};
   openForm({title:m,sub:relDay(d),saveLabel:'Log food',body:'<div id="msBody"></div>',onOpen:renderMealSheet,
-    onSave:()=>{ setTimeout(()=>openAdd(m,d),320); }});
+    onSave:()=>{ setTimeout(()=>openAdd(m,d),240); }});
 }
 function renderMealSheet(){
   const box=$('msBody'); if(!box||!mealSheet) return; const {d,m}=mealSheet, list=entriesOf(d,m), t=mealTotals(d,m);
@@ -2005,8 +2023,8 @@ function renderMealSheet(){
       <div class="msc"><b>${fmtN(t.cal)}</b><span>cal</span></div></div>
     <div class="msmac">${[['c','Carbs','carb'],['f','Fat','fat'],['p','Protein','protein']].map(([k,l,v])=>`<div><em style="color:var(--${v})">${pct(k)}%</em><b>${Math.round(t[k])} g</b><span>${l}</span></div>`).join('')}</div>
     <div class="msbtns"><button class="pressable" onclick="mealSheet.view='copy';renderMealSheet()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy from</button>
-      <button class="pressable" ${list.length?'':'disabled'} onclick="closeForm();setTimeout(()=>saveMealFrom('${d}','${m}'),320)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save as meal</button></div>
-    <div class="mslist">${list.length?list.map(e=>{const n=entryNut(e);return `<button class="msrow" onclick="closeForm();setTimeout(()=>openEdit('${e.id}'),320)"><div><b>${esc(e.f.n)}</b><span>${esc(entrySub(e))}</span></div><em>${fmtN(n.cal||0)}</em></button>`}).join(''):`<p class="muted" style="padding:14px 4px">Nothing logged yet.</p>`}</div>`;
+      <button class="pressable" ${list.length?'':'disabled'} onclick="closeForm();setTimeout(()=>saveMealFrom('${d}','${m}'),240)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save as meal</button></div>
+    <div class="mslist">${list.length?list.map(e=>{const n=entryNut(e);return `<button class="msrow" onclick="closeForm();setTimeout(()=>openEdit('${e.id}'),240)"><div><b>${esc(e.f.n)}</b><span>${esc(entrySub(e))}</span></div><em>${fmtN(n.cal||0)}</em></button>`}).join(''):`<p class="muted" style="padding:14px 4px">Nothing logged yet.</p>`}</div>`;
 }
 
 // ---------- Diary ----------
@@ -2233,8 +2251,8 @@ function openWorkout(id){
     body:`<div class="lexlist">${w.ex.map(x=>{ const last=L().last[x.e];
         return `<div class="lexrow"><b>${esc(exName(x.e,x.n))}</b><span>${isCardio(x.e)?`${esc(x.reps)} min`:`${x.sets} × ${esc(x.reps)}${x.rest?` · rest ${x.rest}s`:''}`}</span>${x.note?`<em>${esc(x.note)}</em>`:''}
           ${last?`<span class="llast">Last: ${esc(fmtLast(x.e,last))} · ${esc(relDay(last.d))}</span>`:''}${overloadHint(x)}</div>`; }).join('')}</div>
-      <div class="lbtns" style="margin-top:14px"><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>shareWorkout('${w.id}'),320)">Share</button><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>editWorkout('${w.id}'),320)">Edit</button><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>editWorkout('${w.id}',true),320)">Duplicate</button></div>`,
-    onSave:()=>{ setTimeout(()=>startSession(w.id),320); },
+      <div class="lbtns" style="margin-top:14px"><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>shareWorkout('${w.id}'),240)">Share</button><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>editWorkout('${w.id}'),240)">Edit</button><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>editWorkout('${w.id}',true),240)">Duplicate</button></div>`,
+    onSave:()=>{ setTimeout(()=>startSession(w.id),240); },
     onDelete:()=>{ const l=L(), old=l.workouts; l.workouts=old.filter(x=>x.id!==w.id); saveStore(); renderLift();
       undoToast(`Deleted ${w.n}`,()=>{ L().workouts=old; saveStore(); renderLift(); }); }});
 }
@@ -2347,7 +2365,7 @@ function lsEst(i){ const x=L().active.ex[i], el=$('lest'+i); if(!x||!el) return;
 function lsRender(){
   const a=L().active, box=$('lsBody'); if(!a||!box) return; const u=L().unit;
   a.ex.forEach(x=>{ if(x.cardio){ x.f=x.f||{}; x.pf=x.pf||{}; } });
-  box.innerHTML=(burnPersonal()?'':`<p class="lburn">Calorie estimates use your weight. Add your height, age and sex in <a onclick="closeForm();setTimeout(openGoals,320)">Goals</a> to make them fit you.</p>`)
+  box.innerHTML=(burnPersonal()?'':`<p class="lburn">Calorie estimates use your weight. Add your height, age and sex in <a onclick="closeForm();setTimeout(openGoals,240)">Goals</a> to make them fit you.</p>`)
    +a.ex.map((x,i)=>{ const last=L().last[x.e];
     if(x.cardio){ const sp=cardioSpec(x.e);
       return `<div class="lsx"><div class="lsx1"><b>${esc(x.n)}</b><button onclick="lsSync();L().active.ex.splice(${i},1);saveStore();lsRender()" aria-label="Remove exercise">✕</button></div>
@@ -2378,10 +2396,10 @@ function lsAddEx(){ lsSync(); const a=L().active; closeForm();
     openForm({title:'Add exercise',sub:gymOf(a.gym).n,saveLabel:'Add to workout',body:'<div id="weBody"></div>',onOpen:weRender,
       onSave:()=>{ if(wd.view==='list'&&!wd.ex.length){ wd.view='pick'; weRender(); return false; } const l=L();
         wd.ex.forEach(x=>{ l.active.ex.push(sessEx({...x,note:''},l.last[x.e])); });
-        saveStore(); setTimeout(openSession,320); }}); },320); }
+        saveStore(); setTimeout(openSession,240); }}); },240); }
 function discardSession(){ if(!confirm('Discard this workout? Nothing from it will be saved.')) return; L().active=null; saveStore(); closeForm(); renderLift(); }
 function finishSession(){
-  const l=L(), a=l.active; if(!a) return;
+  const l=L(), a=l.active; if(!a) return; buzz('ok');
   const done=a.ex.filter(x=>!x.cardio).map(x=>({e:x.e,n:x.n,sets:x.sets.filter(s=>parseFloat(s.r)>0).map(s=>[Math.round(parseFloat(s.r)),Math.round((parseFloat(s.w)||0)*10)/10])})).filter(x=>x.sets.length);
   const cardio=a.ex.filter(x=>x.cardio).map(x=>{ const f={}; Object.keys(x.f).forEach(k=>{ if(has(x.f[k])) f[k]=x.f[k]; }); const c=cardioCalc(x.e,f);
     return c.min>0?{e:x.e,n:x.n,cardio:1,f,min:c.min,c,sets:[]}:null; }).filter(Boolean);
@@ -2449,7 +2467,7 @@ async function syncSteps(prompt){
 function healthMissing(reason){
   if(HNAME()==='Health Connect'){ closeForm(); setTimeout(()=>openForm({title:'Get Health Connect',sub:'Needed to read your steps',saveLabel:'Open Play Store',
     body:`<p class="fnote" style="font-size:14.5px">Android keeps step counts in Google’s <b>Health Connect</b> app. It’s built into Android 14 and newer; on older phones, install it from the Play Store, then come back and tap <b>Sync</b> again.</p>`,
-    onSave:()=>{ location.href='https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata'; }}),380); }
+    onSave:()=>{ location.href='https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata'; }}),240); }
   else toast('Apple Health isn’t available on this device');
 }
 function healthOff(){ STORE.healthOn=false; saveStore(); closeForm(); refreshLog(); toast(`${HNAME()} sync off`); }
@@ -2935,7 +2953,7 @@ function openFoodForm(id){
       STORE.recent=STORE.recent.map(x=>x.my&&x.id===food.id?food:x);
       if(document.body.classList.contains('add-open')) renderResults();
       toast(f?'Food saved':`Created ${name}`);
-      if(!f&&document.body.classList.contains('add-open')) setTimeout(()=>showDetail(food),380);
+      if(!f&&document.body.classList.contains('add-open')) setTimeout(()=>showDetail(food),240);
     }});
 }
 function cfHint(){ const p=+$('cfP').value||0,c=+$('cfC').value||0,fa=+$('cfF').value||0, calc=Math.round(4*p+4*c+9*fa), typed=$('cfCal').value.trim();
@@ -2983,7 +3001,7 @@ function openMealLog(id){
     body:`<div class="gmac mlmac">${[['Carbs','c','var(--carb)'],['Protein','p','var(--protein)'],['Fat','f','var(--fat)']].map(([l,k,col])=>`<div><i style="background:${col}"></i><b>${Math.round(t[k])}g</b><span>${l}</span></div>`).join('')}</div>
       <div class="mblist">${ml.items.map(it=>{const n=per(it.f,it.serv,it.qty);return `<div class="mbrow"><div><b>${esc(it.f.n)}</b><span>${it.qty!==1?+it.qty.toFixed(2)+' × ':''}${esc(it.serv.label)}</span></div><em>${fmtN(n.cal||0)}</em></div>`}).join('')}</div>
       <label class="field"><span>Add to</span><select id="mlMeal">${MEALS.map(m=>`<option ${m===meal?'selected':''}>${m}</option>`).join('')}</select></label>
-      <button class="linkplain" onclick="closeForm();setTimeout(()=>openMealBuilder('${ml.id}'),380)">Edit meal</button>`,
+      <button class="linkplain" onclick="closeForm();setTimeout(()=>openMealBuilder('${ml.id}'),240)">Edit meal</button>`,
     onSave:()=>{ const date=addDate||todayISO(), m=$('mlMeal').value, ids=[];
       for(const it of ml.items){ addEntry(date,m,it.f,it.serv,it.qty); ids.push(entriesOf(date,m).slice(-1)[0].id); }
       closeAdd(); undoToast(`Added ${ml.n} to ${m} · ${fmtN(t.cal)} cal`,()=>{ const d=dayRec(date); d.meals[m]=(d.meals[m]||[]).filter(e=>!ids.includes(e.id)); saveStore(); refreshLog(); }); }});
@@ -3028,7 +3046,7 @@ function openSettings(){
     body:`<div class="card group setlist">
         <button class="row" onclick="exportData()"><span>Back up my data</span><small>Download a file with your whole log</small></button>
         <label class="row" for="importFile"><span>Restore from a backup</span><small>Replaces what’s on this phone</small></label>
-        ${isStandalone()?'':`<button class="row" onclick="closeForm();setTimeout(installApp,380)"><span>Add to Home Screen</span><small>Full screen, offline, safer storage</small></button>`}
+        ${isStandalone()?'':`<button class="row" onclick="closeForm();setTimeout(installApp,240)"><span>Add to Home Screen</span><small>Full screen, offline, safer storage</small></button>`}
         <button class="row danger" onclick="eraseAll()"><span>Erase all data</span><small>Diary, goals, weights, foods and meals</small></button></div>
       <input type="file" id="importFile" accept="application/json,.json" hidden onchange="importData(this.files[0])">
       <p class="fnote">Gobble has no accounts. Nothing you log is sent anywhere, so a backup file is how you move it to a new phone.</p>`,
@@ -3052,14 +3070,14 @@ async function importData(file){
     const n=Object.keys(d.days).length;
     closeForm(); setTimeout(()=>openForm({title:'Restore backup?',sub:`${n} day${n===1?'':'s'} of logs`,saveLabel:'Replace my data',
       body:`<p class="fnote" style="font-size:14px">Everything on this phone will be replaced by the backup from ${esc((j.exported||'').slice(0,10)||'that file')}.</p>`,
-      onSave:async()=>{ localStorage.setItem(STORE_KEY,JSON.stringify(d)); STORE=d; await backupStore(true); location.reload(); }}),380);
+      onSave:async()=>{ localStorage.setItem(STORE_KEY,JSON.stringify(d)); STORE=d; await backupStore(true); location.reload(); }}),240);
   }catch(e){ toast('That file isn’t a Gobble backup'); }
 }
 function eraseAll(){
   closeForm(); setTimeout(()=>openForm({title:'Erase everything?',sub:'This can’t be undone',saveLabel:'Erase all data',
     body:`<p class="fnote" style="font-size:14px">Your diary, goals, weights, custom foods and meals will be deleted from this phone. Back up first if you might want them.</p>`,
     onSave:async()=>{ const F=nativeFS(); if(F){ try{ await F.deleteFile({path:BK_FILE,directory:'DOCUMENTS'}); }catch(e){} }
-      localStorage.removeItem(STORE_KEY); location.reload(); }}),380);
+      localStorage.removeItem(STORE_KEY); location.reload(); }}),240);
 }
 
 // ---------- Today: dining hall cards ----------
@@ -3101,7 +3119,7 @@ function aiScan(meal,date){
     openForm({title:'Scan with AI',sub:'Snap your plate and get an estimate',saveLabel:'Got it',
       body:`<div class="aiwarn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20zM12 10v4M12 17.5v.01"/></svg><p>${AI_NOTE}</p></div>
         <p class="fnote" style="margin-top:12px">Your photo is sent to Google’s Gemini AI to identify the food and isn’t saved by Gobble. You can review and change everything before it’s logged.</p>`,
-      onSave:()=>{ STORE.aiNoted=true; saveStore(); setTimeout(aiPick,340); }});
+      onSave:()=>{ STORE.aiNoted=true; saveStore(); setTimeout(aiPick,240); }});
     return;
   }
   aiPick();
@@ -3132,9 +3150,9 @@ function aiRender(){
   const box=$('aiBody'); if(!box) return;
   const thumb=`<div class="aithumb${ai.items||ai.err?'':' busy'}" style="background-image:url(${ai.thumb})">${ai.items||ai.err?'':'<i></i>'}</div>`;
   if(ai.err){ const msg={'not-configured':'AI scan isn’t set up yet. Check back soon.',limit:`You’ve used today’s ${ai.limit||''} AI scans. They reset tomorrow.`,network:'Couldn’t reach the server. Check your connection and try again.','ai-503':'The AI is busy right now. Try again in a minute.','ai-429':'The AI is busy right now. Try again in a minute.'}[ai.err]||'The AI couldn’t read this photo. Try again or log it manually.';
-    box.innerHTML=thumb+`<div class="empty card" style="margin-top:12px">${msg}<button class="logbtn" style="margin:10px auto 0" onclick="closeForm();setTimeout(aiPick,320)">Try another photo</button></div>`; return; }
+    box.innerHTML=thumb+`<div class="empty card" style="margin-top:12px">${msg}<button class="logbtn" style="margin:10px auto 0" onclick="closeForm();setTimeout(aiPick,240)">Try another photo</button></div>`; return; }
   if(!ai.items){ box.innerHTML=thumb+`<p class="fnote" style="text-align:center;margin-top:12px">Identifying foods and estimating portions…</p>`; return; }
-  if(!ai.items.length){ box.innerHTML=thumb+`<div class="empty card" style="margin-top:12px">No food found in this photo.${ai.note?`<span>${esc(ai.note)}</span>`:''}<button class="logbtn" style="margin:10px auto 0" onclick="closeForm();setTimeout(aiPick,320)">Try another photo</button></div>`; return; }
+  if(!ai.items.length){ box.innerHTML=thumb+`<div class="empty card" style="margin-top:12px">No food found in this photo.${ai.note?`<span>${esc(ai.note)}</span>`:''}<button class="logbtn" style="margin:10px auto 0" onclick="closeForm();setTimeout(aiPick,240)">Try another photo</button></div>`; return; }
   const sel=ai.items.filter(x=>x.on), t=sel.reduce((a,x)=>{ for(const k of ['cal','p','c','f']) a[k]+=x[k]*x.mult; return a; },{cal:0,p:0,c:0,f:0});
   const M=[[.5,'½×'],[1,'1×'],[1.5,'1½×'],[2,'2×']];
   box.innerHTML=thumb+`<div class="aitot"><b>${Math.round(t.cal)}</b><span>cal</span><em>${Math.round(t.p)}P · ${Math.round(t.c)}C · ${Math.round(t.f)}F</em></div>`
@@ -3659,7 +3677,7 @@ function openDrinkBuilder(preset){
     body:'<div id="dbBody"></div>', onOpen:dbRender,
     onSave:()=>{ const t=dbTotals(), n=db.n&&preset&&JSON.stringify(db.mix)===JSON.stringify(preset.mix)&&db.liq===preset.liq?(db.shots>1?`${db.n} (${SHOT_N[db.shots].toLowerCase()})`:db.n):dbName();
       const key=db.liq+db.shots+Object.entries(db.mix).map(([k,a])=>k+a[0]).sort().join('');
-      setTimeout(()=>logDrink(drinkFood('b:'+key,n,t,[['1 drink',100]])),380); }});
+      setTimeout(()=>logDrink(drinkFood('b:'+key,n,t,[['1 drink',100]])),240); }});
 }
 function dbRender(){
   const t=dbTotals(), std=t.alc/14;
