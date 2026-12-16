@@ -3615,30 +3615,33 @@ let MOVED=0, TILE_T=0;
 const mapBusy=()=>performance.now()-MOVED<100;
 
 // ---------- clean map: sharp tiles + zoom-dependent labels ----------
-const LEVELS=[{dir:'t1',u:256,cols:11,rows:11,need:0.8},{dir:'t2',u:256,cols:11,rows:11,need:2.1}];
+const LEVELS=[{dir:'t1',u:256,cols:11,rows:11,need:0.7,ring:1},{dir:'t2',u:256,cols:11,rows:11,need:2.0,ring:0}];
 const tileOut=(i,j)=>{ const x=506+i*256, y=-474+j*256; return x+256<=MAPR[0]||x>=MAPR[0]+MAPR[2]||y+256<=MAPR[1]||y>=MAPR[1]+MAPR[3]; };
 const tilesEl=document.getElementById('tiles'), tileCache={};
-const OLEVELS=[{dir:'o1',u:1024,cols:9,rows:10,need:0,ring:1},{dir:'o2',u:512,cols:17,rows:20,need:0.8,ring:0,skip:(i,j)=>{const x0=WB[0]+i*512,y0=WB[1]+j*512;return x0>=626&&x0+512<=2774&&y0>=120&&y0+512<=1480;}}];
+const OLEVELS=[{dir:'o1',u:1024,cols:9,rows:10,need:0,ring:1},{dir:'o2',u:512,cols:17,rows:20,need:0.66,ring:1,skip:(i,j)=>{const x0=WB[0]+i*512,y0=WB[1]+j*512;return x0>=626&&x0+512<=2774&&y0>=120&&y0+512<=1480;}}];
 // drop tiles that are well off screen so memory doesn't keep growing as you pan around
 function tileEvict(dir,i0,i1,j0,j1){ for(const k in tileCache){ if(!k.startsWith(dir+'/')) continue; const [i,j]=k.slice(dir.length+1).split('_').map(Number);
-  if(i<i0-2||i>i1+2||j<j0-2||j>j1+2){ tileCache[k].remove(); delete tileCache[k]; } } }
-function updateOuterTiles(){
-  const r=card.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
-  const vx0=(-TX)/S-WB[0], vy0=(-TY)/S-WB[1], vx1=(r.width-TX)/S-WB[0], vy1=(r.height-TY)/S-WB[1];
-  for(const L of OLEVELS){
-    const box=document.getElementById(L.dir), on=S*dpr>L.need; if(box.style.display!==(on?'block':'none')) box.style.display=on?'block':'none'; if(!on) continue;
-    const g=L.ring||0, i0=Math.max(0,Math.floor(vx0/L.u)-g), i1=Math.min(L.cols-1,Math.floor(vx1/L.u)+g);
-    const j0=Math.max(0,Math.floor(vy0/L.u)-g), j1=Math.min(L.rows-1,Math.floor(vy1/L.u)+g);
-    tileEvict(L.dir,i0,i1,j0,j1);
-    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
-      const k=L.dir+'/'+i+'_'+j; if(tileCache[k]||(L.skip&&L.skip(i,j))) continue;
-      if(L.dir!=='o1'&&mapBusy()) continue;   // sharp tiles wait until the map is still
-      const im=new Image(); im.decoding='async'; im.onerror=()=>{ im.remove(); }; im.src=k+'.webp';
-      im.style.cssText=`left:${WB[0]+i*L.u}px;top:${WB[1]+j*L.u}px;width:${L.u+.5}px;height:${L.u+.5}px`;
-      tileCache[k]=im; (im.decode?im.decode():Promise.resolve()).then(()=>box.appendChild(im),()=>{});
-    }
+  if(i<i0-1||i>i1+1||j<j0-1||j>j1+1){ tileCache[k].remove(); delete tileCache[k]; } } }
+// Load one tile level around the view: on-screen tiles first (nearest the centre), then a ring of look-ahead
+// tiles so scrolling reveals sharp map. While the map is moving, only a couple of new sharp tiles start per frame.
+function loadLevel(L,ox,oy,v,skip,budget){
+  const box=document.getElementById(L.dir), dpr=Math.min(2,window.devicePixelRatio||1), on=S*dpr>L.need;
+  if(box.style.display!==(on?'block':'none')) box.style.display=on?'block':'none'; if(!on) return;
+  const g=L.ring||0, f=x=>Math.floor(x/L.u);
+  const i0=Math.max(0,f(v[0]-ox)-g), i1=Math.min(L.cols-1,f(v[2]-ox)+g), j0=Math.max(0,f(v[1]-oy)-g), j1=Math.min(L.rows-1,f(v[3]-oy)+g);
+  tileEvict(L.dir,i0,i1,j0,j1);
+  const cx=((v[0]+v[2])/2-ox)/L.u-.5, cy=((v[1]+v[3])/2-oy)/L.u-.5, want=[];
+  for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const k=L.dir+'/'+i+'_'+j; if(!tileCache[k]&&!(skip&&skip(i,j))) want.push([(i-cx)**2+(j-cy)**2,i,j,k]); }
+  want.sort((a,b)=>a[0]-b[0]);
+  for(const [,i,j,k] of want){
+    if(L.dir!=='o1'){ if(budget.n<=0) break; budget.n--; }
+    const im=new Image(); im.decoding='async'; im.onerror=()=>{ im.remove(); }; im.src=k+'.webp';
+    im.style.cssText=`left:${ox+i*L.u}px;top:${oy+j*L.u}px;width:${L.u+.5}px;height:${L.u+.5}px`;
+    tileCache[k]=im; (im.decode?im.decode():Promise.resolve()).then(()=>box.appendChild(im),()=>{});
   }
 }
+function viewRect(){ const r=card.getBoundingClientRect(); return [(-TX)/S,(-TY)/S,(r.width-TX)/S,(r.height-TY)/S]; }
+function updateOuterTiles(budget){ const v=viewRect(); for(const L of OLEVELS) loadLevel(L,WB[0],WB[1],v,L.skip,budget); }
 // ---------- outer map drawn live when zoomed in, so it stays sharp at any zoom ----------
 // Same data, colours and order as the o1/o2 tiles (OpenStreetMap). Only what's on screen is drawn.
 const OV={data:null,loading:false,bins:null,raf:0}, ovec=document.getElementById('ovec');
@@ -3695,9 +3698,9 @@ function ovDraw(final){
   const qx0=-TX/S, qy0=-TY/S, qx1=qx0+r.width/S, qy1=qy0+r.height/S, C=OV.cache;
   const covered=C&&qx0>=C.x0&&qy0>=C.y0&&qx1<=C.x1&&qy1<=C.y1;
   if(covered&&Math.abs(S/C.S-1)<.06) return;
-  const m=.12, mw=(qx1-qx0)*m, mh=(qy1-qy0)*m;
+  const m=.3, mw=(qx1-qx0)*m, mh=(qy1-qy0)*m;
   const vx0=qx0-mw, vy0=qy0-mh, vw=qx1-qx0+2*mw, vh=qy1-qy0+2*mh, vx1=vx0+vw, vy1=vy0+vh;
-  const k=Math.min(S*Math.min(dpr,2), 2048/vw, 2048/vh), pw=Math.round(vw*k), ph=Math.round(vh*k);
+  const k=Math.min(S*Math.min(dpr,2), 2400/vw, 3600/vh), pw=Math.round(vw*k), ph=Math.round(vh*k);
   if(ovec.width!==pw||ovec.height!==ph){ ovec.width=pw; ovec.height=ph; }
   OV.cache={x0:vx0,y0:vy0,x1:vx1,y1:vy1,S}; OV.covering=true;
   ovec.style.display='block'; ovec.style.width=vw+'px'; ovec.style.height=vh+'px'; ovec.style.transform=`translate(${vx0}px,${vy0}px)`;
@@ -3730,23 +3733,11 @@ function ovDraw(final){
     c.fillStyle='#4e5496'; c.fill('evenodd'); c.strokeStyle='#6268a8'; c.lineWidth=1.1; c.stroke(); }
 }
 function updateTiles(){
-  updateOuterTiles();
+  const pinching=Math.abs(S-(updateTiles.lastS||S))>1e-6; updateTiles.lastS=S;
+  const budget={n:!mapBusy()?99:pinching?0:2};   // panning: a couple per frame; pinching: wait until it stops
+  updateOuterTiles(budget);
   const show=mapStyle==='clean'; tilesEl.style.display=show?'block':'none'; if(!show) return;
-  const r=card.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
-  const vx0=(-TX)/S-CR[0], vy0=(-TY)/S-CR[1], vx1=(r.width-TX)/S-CR[0], vy1=(r.height-TY)/S-CR[1];
-  for(const L of LEVELS){
-    const box=document.getElementById(L.dir), on=S*dpr>L.need; box.style.display=on?'block':'none'; if(!on) continue;
-    const i0=Math.max(0,Math.floor(vx0/L.u)), i1=Math.min(L.cols-1,Math.floor(vx1/L.u));
-    const j0=Math.max(0,Math.floor(vy0/L.u)), j1=Math.min(L.rows-1,Math.floor(vy1/L.u));
-    tileEvict(L.dir,i0,i1,j0,j1);
-    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
-      const k=L.dir+'/'+i+'_'+j; if(tileCache[k]||tileOut(i,j)) continue;
-      if(mapBusy()) continue;
-      const im=new Image(); im.decoding='async'; im.onerror=()=>{ im.remove(); }; im.src=k+'.webp';
-      im.style.cssText=`left:${i*L.u}px;top:${j*L.u}px;width:${L.u+.5}px;height:${L.u+.5}px`;
-      tileCache[k]=im; (im.decode?im.decode():Promise.resolve()).then(()=>box.appendChild(im),()=>{});
-    }
-  }
+  const v=viewRect(); for(const L of LEVELS) loadLevel(L,CR[0],CR[1],v,tileOut,budget);
 }
 const LAND=[{"n": "DRILLFIELD", "x": 1770.8, "y": 606.8, "a": 10000000}, {"n": "Duck Pond", "x": 1393.1, "y": 733.2, "a": 10000000}, {"n": "Lane Stadium", "x": 2011.8, "y": 1219.3, "a": 10000000}];
 const HALLS=[{"n": "Virginia-Maryland College of Veterinary Medicine", "x": 1418.4, "y": 1378.4, "a": 8000}, {"n": "Perry Street Parking Deck", "x": 1529.0, "y": 326.3, "a": 4494}, {"n": "Center for the Arts at Virginia Tech", "x": 2029.7, "y": 290.7, "a": 3865}, {"n": "Cassell Coliseum", "x": 1962.2, "y": 1006.2, "a": 3727}, {"n": "Rector Field House", "x": 1812.1, "y": 1281.9, "a": 3297}, {"n": "Virginia Tech Math Emporium", "x": 1020.2, "y": 163.9, "a": 3136}, {"n": "Burruss Hall", "x": 1677.8, "y": 493.9, "a": 3002}, {"n": "Virginia Tech Surplus Property", "x": 3168.3, "y": 1586.0, "a": 2696}, {"n": "Torgersen Hall", "x": 1916.9, "y": 446.4, "a": 2620}, {"n": "Southgate Center", "x": 2138.5, "y": 1307.5, "a": 2574}, {"n": "Gilbert Place", "x": 1817.4, "y": 137.2, "a": 2548}, {"n": "Creativity and Innovation District Residence Hall", "x": 2111.4, "y": 632.6, "a": 2520}, {"n": "Derring Hall", "x": 1566.3, "y": 486.3, "a": 2507}, {"n": "Alphin-Stuart Livestock Arena", "x": 654.0, "y": 1236.6, "a": 2430}, {"n": "Newman Library", "x": 1968.4, "y": 526.8, "a": 2209}, {"n": "Litton-Reaves Hall", "x": 1653.7, "y": 1078.0, "a": 2165}, {"n": "Surge Space Building", "x": 1723.4, "y": 184.9, "a": 2124}, {"n": "Steger Hall", "x": 1502.6, "y": 1116.5, "a": 2026}, {"n": "Burrows-Burleson Tennis Facility", "x": 1956.4, "y": 1603.9, "a": 1996}, {"n": "Goodwin Hall", "x": 1558.0, "y": 241.5, "a": 1990}, {"n": "Virginia Tech Swing Space", "x": 1990.5, "y": 2032.4, "a": 1971}, {"n": "Pritchard Hall", "x": 1919.3, "y": 874.8, "a": 1875}, {"n": "North End Center", "x": 1863.0, "y": 170.2, "a": 1740}, {"n": "Skelton Conference Center", "x": 1325.8, "y": 448.7, "a": 1728}, {"n": "Hahn-Hurst Basketball Practice Center", "x": 2021.2, "y": 944.4, "a": 1707}, {"n": "McBryde Hall", "x": 1806.3, "y": 385.4, "a": 1701}, {"n": "Data and Decision Sciences Building", "x": 1456.5, "y": 297.9, "a": 1655}, {"n": "North End Parking Garage", "x": 1888.0, "y": 145.7, "a": 1636}, {"n": "Hancock Hall", "x": 1657.6, "y": 414.1, "a": 1566}, {"n": "Pamplin Hall", "x": 1616.3, "y": 534.5, "a": 1511}, {"n": "Food Science and Technology Lab", "x": 1565.4, "y": 1204.8, "a": 1476}, {"n": "Wallace Hall", "x": 1636.0, "y": 967.0, "a": 1444}, {"n": "Virginia Tech Electric Service", "x": 2475.6, "y": 1742.3, "a": 1432}, {"n": "Seitz Hall", "x": 1673.6, "y": 824.5, "a": 1349}, {"n": "Hahn Hall North", "x": 1523.0, "y": 554.3, "a": 1334}, {"n": "Durham Hall", "x": 1684.0, "y": 297.4, "a": 1330}, {"n": "Holden Hall", "x": 1771.8, "y": 413.1, "a": 1323}, {"n": "Kelly Hall", "x": 1772.0, "y": 317.8, "a": 1282}, {"n": "Human and Agricultural Biosciences Building I", "x": 1423.9, "y": 1164.2, "a": 1255}, {"n": "Whittemore Hall", "x": 1648.4, "y": 340.1, "a": 1244}, {"n": "Thomas M. Murray Structural Engineering Laboratory", "x": 638.0, "y": 1807.4, "a": 1223}, {"n": "Virginia Tech Power Plant", "x": 1863.4, "y": 266.1, "a": 1187}, {"n": "The Inn at Virginia Tech", "x": 1260.4, "y": 434.8, "a": 1171}, {"n": "Undergraduate Science Laboratory Building", "x": 1451.5, "y": 420.2, "a": 1121}, {"n": "Davidson Hall", "x": 1591.8, "y": 658.9, "a": 1115}, {"n": "New Classroom Building", "x": 1482.8, "y": 465.5, "a": 1112}, {"n": "Merryman Athletic Center", "x": 1957.4, "y": 1082.3, "a": 1080}, {"n": "Slusher Wing", "x": 1809.7, "y": 790.1, "a": 1060}, {"n": "Cheatham Hall", "x": 1750.7, "y": 902.3, "a": 1039}, {"n": "Latham Hall", "x": 1740.1, "y": 844.8, "a": 1010}, {"n": "West Ambler Johnston Hall", "x": 1828.9, "y": 965.5, "a": 1009}, {"n": "Campbell Hall", "x": 1787.2, "y": 734.8, "a": 1000}, {"n": "New Hall West", "x": 1741.4, "y": 1032.2, "a": 976}, {"n": "Norris Hall", "x": 1723.5, "y": 439.3, "a": 972}, {"n": "University Gateway Center", "x": 1093.4, "y": 251.6, "a": 960}, {"n": "Pearson Hall East", "x": 1980.1, "y": 359.6, "a": 956}, {"n": "Hoge Hall", "x": 1999.2, "y": 860.9, "a": 954}, {"n": "Pearson Hall West", "x": 1920.1, "y": 409.4, "a": 946}, {"n": "Cowgill Hall", "x": 1620.5, "y": 430.8, "a": 939}, {"n": "Gilbert Place Parking Structure", "x": 1792.9, "y": 131.9, "a": 918}, {"n": "Hahn Hall South", "x": 1557.5, "y": 585.8, "a": 908}, {"n": "Corps Leadership and Military Science Building", "x": 1880.0, "y": 289.3, "a": 900}, {"n": "Vawter Hall", "x": 2053.8, "y": 660.3, "a": 887}, {"n": "Virginia Tech University Bookstore", "x": 2001.5, "y": 577.0, "a": 870}, {"n": "East Ambler Johnston Hall", "x": 1855.0, "y": 959.0, "a": 850}, {"n": "Harper Hall", "x": 1710.9, "y": 996.3, "a": 842}, {"n": "Payne Hall", "x": 1906.8, "y": 753.9, "a": 838}, {"n": "Shanks Hall", "x": 1932.9, "y": 300.5, "a": 838}, {"n": "Life Sciences I", "x": 1618.1, "y": 1125.0, "a": 807}, {"n": "West End Market", "x": 1777.5, "y": 945.9, "a": 774}, {"n": "Hillcrest Hall", "x": 1594.1, "y": 901.0, "a": 772}, {"n": "Campbell Arena", "x": 595.5, "y": 1278.9, "a": 760}, {"n": "ICTAS II", "x": 1550.7, "y": 1030.7, "a": 744}, {"n": "Peddrew-Yates Hall", "x": 1906.6, "y": 808.2, "a": 741}, {"n": "Upper Quad Hall North", "x": 1835.7, "y": 336.6, "a": 734}, {"n": "New Residence Hall East", "x": 1956.3, "y": 763.4, "a": 728}, {"n": "Robeson Hall", "x": 1584.3, "y": 576.0, "a": 712}, {"n": "Major Williams Hall", "x": 1870.8, "y": 348.0, "a": 687}, {"n": "Main Eggleston Hall", "x": 1904.5, "y": 628.3, "a": 685}, {"n": "Newman Hall", "x": 2040.3, "y": 728.5, "a": 675}, {"n": "Equitation Barn", "x": 681.5, "y": 1296.5, "a": 671}, {"n": "Engel Hall", "x": 1683.2, "y": 915.8, "a": 667}, {"n": "Football Locker Room", "x": 2014.4, "y": 1012.1, "a": 661}, {"n": "Henderson Hall", "x": 2112.5, "y": 398.8, "a": 661}, {"n": "Student Services Building", "x": 1788.6, "y": 1040.4, "a": 645}, {"n": "Williams Hall", "x": 1638.7, "y": 587.5, "a": 636}, {"n": "Smyth Hall", "x": 1712.0, "y": 804.9, "a": 631}, {"n": "Whitehurst Hall", "x": 2106.0, "y": 728.0, "a": 622}, {"n": "Lane Hall", "x": 1929.4, "y": 361.2, "a": 612}, {"n": "West Eggleston Hall", "x": 1898.6, "y": 672.8, "a": 608}, {"n": "Military Building", "x": 1823.7, "y": 283.9, "a": 608}, {"n": "Blacksburg Town Hall Annex", "x": 2316.3, "y": 713.0, "a": 595}, {"n": "Holtzman Alumni Center", "x": 1325.7, "y": 493.9, "a": 592}, {"n": "Marching Virginians Center", "x": 2203.0, "y": 1541.3, "a": 592}, {"n": "Archetecture Research and Demonstration Facility", "x": 684.9, "y": 1760.9, "a": 591}, {"n": "Hutcheson Hall", "x": 1717.7, "y": 765.2, "a": 588}, {"n": "Miles Hall", "x": 2095.6, "y": 779.8, "a": 588}, {"n": "O'Shaughnessy Hall", "x": 2011.7, "y": 788.5, "a": 582}, {"n": "Patton Hall", "x": 1775.0, "y": 486.6, "a": 574}, {"n": "Smith Career Center", "x": 1744.4, "y": 1079.4, "a": 572}, {"n": "Price Hall", "x": 1654.3, "y": 753.7, "a": 533}, {"n": "Jamerson Athletic Center", "x": 1992.0, "y": 1041.5, "a": 532}, {"n": "Visitors and Undergraduate Admissions Center", "x": 1041.1, "y": 346.3, "a": 520}, {"n": "Fleet Services", "x": 2290.9, "y": 1285.2, "a": 513}, {"n": "Fralin Life Science Institute", "x": 1685.1, "y": 888.0, "a": 509}, {"n": "Johnson Hall", "x": 2046.7, "y": 776.8, "a": 507}, {"n": "Conversation Aquaculture Center", "x": 917.4, "y": 1970.2, "a": 491}, {"n": "North Chiller Plant", "x": 1800.9, "y": 261.7, "a": 470}, {"n": "Armory", "x": 2168.6, "y": 490.2, "a": 382}, {"n": "The Pylons", "x": 1887.1, "y": 514.0, "a": 374}, {"n": "Fiber & Electro-Optics Research Center", "x": 647.9, "y": 1743.0, "a": 371}, {"n": "Mining and Minerals Engineering Research Facility", "x": 537.0, "y": 961.2, "a": 358}, {"n": "Pack Building", "x": 1617.2, "y": 122.1, "a": 348}, {"n": "Saunders Hall", "x": 1634.6, "y": 817.5, "a": 344}, {"n": "Bishop-Favrao Hall", "x": 1570.6, "y": 417.2, "a": 331}, {"n": "Architecture Annex", "x": 2142.9, "y": 541.4, "a": 330}, {"n": "East Eggleston Hall", "x": 1948.4, "y": 611.7, "a": 306}, {"n": "Deer Pens Building", "x": 760.8, "y": 1909.2, "a": 304}, {"n": "W. C. English Geotechnical Research Laboratory", "x": 622.4, "y": 1765.5, "a": 282}, {"n": "Media Building", "x": 2202.1, "y": 527.2, "a": 265}, {"n": "Transgenic Swine Unit", "x": 931.0, "y": 1678.1, "a": 264}, {"n": "Etgen Learning Center Animal Area", "x": 603.8, "y": 1318.8, "a": 255}, {"n": "Judging Pavilion", "x": 620.4, "y": 1336.8, "a": 253}, {"n": "Theatre 101", "x": 2139.7, "y": 412.6, "a": 246}, {"n": "Parking Services", "x": 1989.6, "y": 1517.6, "a": 239}, {"n": "Prices Fork Research Facility", "x": 749.1, "y": 1684.6, "a": 234}, {"n": "College of Liberal Arts and Human Sciences Building", "x": 1858.9, "y": 379.9, "a": 233}, {"n": "Dayspring Christian Academy Main Building", "x": 2728.1, "y": 372.8, "a": 226}, {"n": "Slusher Hall", "x": 1762.2, "y": 780.8, "a": 224}, {"n": "Old Security Building", "x": 1817.3, "y": 310.4, "a": 207}, {"n": "Solid Fuel Combustion Lab", "x": 677.8, "y": 1714.8, "a": 196}, {"n": "Kroehling Advanced Materials Foundry", "x": 740.0, "y": 1741.4, "a": 189}, {"n": "Ecosystem Simulation Lab", "x": 1170.9, "y": 1157.6, "a": 182}, {"n": "Virginia Tech Stability Wind Tunnel", "x": 1711.2, "y": 336.4, "a": 176}, {"n": "Wright House", "x": 1524.1, "y": 669.9, "a": 167}, {"n": "Thomas Connor House", "x": 2259.3, "y": 597.6, "a": 159}, {"n": "Research Aviary", "x": 947.5, "y": 2015.6, "a": 157}, {"n": "Sandy Hall", "x": 1688.4, "y": 747.8, "a": 154}, {"n": "Etgen Learning Center Classroom", "x": 618.0, "y": 1311.5, "a": 153}, {"n": "Virginia Tech Boat Shed", "x": 852.0, "y": 1978.5, "a": 151}, {"n": "Virginia Tech Electric Service Storage A", "x": 2495.0, "y": 1814.3, "a": 149}, {"n": "Solitude", "x": 1481.8, "y": 717.2, "a": 146}, {"n": "Vibrations Testing Laboratory", "x": 721.3, "y": 1748.9, "a": 146}, {"n": "Uncrewed Systems Laborary", "x": 704.1, "y": 1704.0, "a": 143}, {"n": "Virginia Tech Women's Center", "x": 2255.3, "y": 679.1, "a": 138}, {"n": "VT Engage", "x": 2170.6, "y": 940.9, "a": 138}, {"n": "Mussel Propagation Center", "x": 910.3, "y": 2022.5, "a": 133}, {"n": "Agnew Hall", "x": 1645.7, "y": 829.4, "a": 132}, {"n": "Media Annex", "x": 2163.3, "y": 527.2, "a": 130}, {"n": "Turfgrass Research Center", "x": 2352.3, "y": 1613.7, "a": 128}, {"n": "Fisheries Greenhouse", "x": 928.9, "y": 1976.7, "a": 117}, {"n": "Old Blacksburg Town Hall", "x": 2287.1, "y": 379.3, "a": 104}, {"n": "Student Opportunities & Achievement Resources Program House", "x": 2183.1, "y": 593.6, "a": 103}, {"n": "Virginia Tech Institute for Policy and Governance", "x": 2239.7, "y": 545.7, "a": 66}, {"n": "Drone Park Lab", "x": 1169.4, "y": 948.1, "a": 64}, {"n": "Isolation Swine Unit", "x": 634.1, "y": 1988.2, "a": 54}, {"n": "Virginia Tech Incinerator", "x": 523.9, "y": 405.4, "a": 53}, {"n": "St. Luke and Odd Fellows Hall", "x": 1870.1, "y": 93.9, "a": 44}, {"n": "Burchard Hall", "x": 1650.1, "y": 453.9, "a": 42}, {"n": "Orange Building", "x": 1997.9, "y": 1540.2, "a": 41}, {"n": "Virginia Tech Electric Service Storage C", "x": 2491.9, "y": 1843.4, "a": 26}, {"n": "Virginia Tech Electric Service Storage B", "x": 2492.8, "y": 1829.8, "a": 10}];
