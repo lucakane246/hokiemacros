@@ -3615,7 +3615,7 @@ let MOVED=0, TILE_T=0;
 const mapBusy=()=>performance.now()-MOVED<100;
 
 // ---------- clean map: sharp tiles + zoom-dependent labels ----------
-const LEVELS=[{dir:'t1',u:256,cols:11,rows:11,need:0.7,ring:1},{dir:'t2',u:256,cols:11,rows:11,need:2.0,ring:0}];
+const LEVELS=[{dir:'t1',u:256,cols:11,rows:11,need:0.7,ring:1,local:1},{dir:'t2',u:256,cols:11,rows:11,need:2.0,ring:0,local:1}];
 const tileOut=(i,j)=>{ const x=506+i*256, y=-474+j*256; return x+256<=MAPR[0]||x>=MAPR[0]+MAPR[2]||y+256<=MAPR[1]||y>=MAPR[1]+MAPR[3]; };
 const tilesEl=document.getElementById('tiles'), tileCache={};
 const OLEVELS=[{dir:'o1',u:1024,cols:9,rows:10,need:0,ring:1},{dir:'o2',u:512,cols:17,rows:20,need:0.66,ring:1,skip:(i,j)=>{const x0=WB[0]+i*512,y0=WB[1]+j*512;return x0>=626&&x0+512<=2774&&y0>=120&&y0+512<=1480;}}];
@@ -3636,7 +3636,8 @@ function loadLevel(L,ox,oy,v,skip,budget){
   for(const [,i,j,k] of want){
     if(L.dir!=='o1'){ if(budget.n<=0) break; budget.n--; }
     const im=new Image(); im.decoding='async'; im.onerror=()=>{ im.remove(); }; im.src=k+'.webp';
-    im.style.cssText=`left:${ox+i*L.u}px;top:${oy+j*L.u}px;width:${L.u+.5}px;height:${L.u+.5}px`;
+    const px=L.local?0:ox, py=L.local?0:oy;   // campus tiles sit inside #cleanWrap, which is already offset
+    im.style.cssText=`left:${px+i*L.u}px;top:${py+j*L.u}px;width:${L.u+.5}px;height:${L.u+.5}px`;
     tileCache[k]=im; (im.decode?im.decode():Promise.resolve()).then(()=>box.appendChild(im),()=>{});
   }
 }
