@@ -1070,7 +1070,7 @@ body.night[data-theme]{
   <div class="segment two rise" style="--i:2" id="outSeg"><div class="thumb" id="outThumb"></div>
     <button data-t="drinks" onclick="outTab('drinks')">Drinks</button><button data-t="bars" onclick="outTab('bars')">Bars</button></div>
   <div id="outBody"></div>
-  <p class="note">In nightlife mode your day runs until 3 AM, so a 1 AM slice still counts toward tonight. Drink numbers use standard pours (1.5 oz shots) and brand nutrition; bars may pour differently. Hours from Google Maps. 21+ only. Pace yourself and drink water.</p>
+  <p class="note">Your day runs until 3 AM, so a 1 AM slice still counts toward tonight. Drink numbers use standard pours (1.5 oz shots) and brand nutrition; bars may pour differently. Hours from Google Maps. 21+ only. Pace yourself and drink water.</p>
 </section>
 
     <!-- MAP -->
@@ -1877,7 +1877,7 @@ function defaultServing(f){
 }
 const per=(f,serv,qty=1)=>{const sk=f.sk&&serv&&f.sk[serv.label]; if(sk) f={k:sk,u:[]}, serv={g:100}; const m=f.my?(serv.g==null?qty:serv.g/(f.sg||100)*qty):f.vt?qty:(serv.g/100)*qty, k=f.k||{}; const r=v=>v==null?null:Math.round(v*m*10)/10; return {cal:k.cal==null?null:Math.round(k.cal*m),p:r(k.p),c:r(k.c),f:r(k.f),fib:r(k.fib),sug:r(k.sug),sod:k.sod==null?null:Math.round(k.sod*m)}};
 
-const mealNow=()=>{const m=etNow().min;if(STORE.night&&m<180) return 'Snacks';return m<630?'Breakfast':m<960?'Lunch':m<1290?'Dinner':'Snacks'};
+const mealNow=()=>{const m=etNow().min;if(m<180) return 'Snacks';return m<630?'Breakfast':m<960?'Lunch':m<1290?'Dinner':'Snacks'};
 let addDate=null;
 function openAdd(meal,date){
   addMeal=meal||mealNow(); addDate=date||todayISO(); addQ='';
@@ -2137,7 +2137,7 @@ function backupStore(now){ const F=nativeFS(); if(!F) return; clearTimeout(bkTim
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const dayRec=d=>STORE.days[d]||(STORE.days[d]={meals:{},water:0});
 const entriesOf=(d,m)=>((STORE.days[d]||{}).meals||{})[m]||[];
-const todayISO=()=>{ const t=etNow(); return STORE.night&&t.min<180?addDays(t.date,-1):t.date; };   // nightlife mode: the day runs until 3 AM
+const todayISO=()=>{ const t=etNow(); return t.min<180?addDays(t.date,-1):t.date; };   // a day runs until 3 AM, so late-night food counts toward that day
 let diaryDate=null;   // set on first render
 
 const MEAL_META={
@@ -4066,7 +4066,7 @@ function renderTonight(){
   const t=tonightTotals(), g=STORE.goals, left=g.cal-t.food+exCal(t.d);
   $('nSum').innerHTML=`<div class="nrow"><div><div class="label">Tonight</div><div class="nbig">${fmtN(t.food)}<small>/ ${fmtN(g.cal)} cal today</small></div></div>
     <button class="nwater pressable" onclick="addWater();renderTonight()">+ Water</button></div>
-    <div class="nmeta">${left>=0?`${fmtN(left)} cal left`:`${fmtN(-left)} cal over`} · your day runs until 3 AM · ${(dayRec(t.d).water||0)*8} oz water</div>
+    <div class="nmeta">${left>=0?`${fmtN(left)} cal left`:`${fmtN(-left)} cal over`} · ${(dayRec(t.d).water||0)*8} oz water</div>
     <div class="nstats"><div><b>${t.n}</b><span>drink${t.n===1?'':'s'}</span></div><div><b>${t.std.toFixed(1)}</b><span>standard drinks</span></div><div><b>${fmtN(t.cal)}</b><span>cal from drinks</span></div></div>`;
 }
 function outTab(t,quiet){
@@ -4189,7 +4189,6 @@ function toggleNight(el){
     applyNight(on); STORE.nightAt=on?Date.now():null; saveStore();
     if(cur!=='today') go('today');   // switching modes always lands on Home
     setTimeout(()=>{ fx.animate([{opacity:1},{opacity:0}],{duration:340,easing:'ease-out',fill:'forwards'}).onfinish=()=>{ fx.style.display='none'; fx.getAnimations().forEach(a=>a.cancel()); icon.getAnimations().forEach(a=>a.cancel()); }; },220);
-    if(on) setTimeout(()=>toast('Nightlife mode · your day runs until 3 AM'),700);
   };
 }
 // nightlife mode turns itself off the next day (opened after 7 AM, at least 8 hours later)
