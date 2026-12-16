@@ -717,6 +717,7 @@ body.night .pin.sel svg path{fill:#fff}
 #modeFx .fxicon{width:84px;height:84px;border-radius:50%;box-shadow:-18px 10px 0 0 #E9D8FF;transform:translate(9px,-5px)}
 #modeFx.day .fxicon{background:#FFC27A;box-shadow:0 0 60px 10px rgba(255,180,90,.55);transform:none}
 .segment.three{grid-template-columns:repeat(3,1fr)}.segment.three .thumb{width:calc((100% - 6px)/3)}
+.segment.two{grid-template-columns:repeat(2,1fr)}.segment.two .thumb{width:calc((100% - 6px)/2)}
 .nsum .nrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .nsum .nbig{font-size:30px;font-weight:800;letter-spacing:-.6px}.nsum .nbig small{font-size:14px;color:var(--muted);font-weight:650;margin-left:4px;letter-spacing:0}
 .nsum .nmeta{color:var(--muted);font-size:13px;font-weight:600;margin-top:4px;line-height:1.45}
@@ -919,6 +920,14 @@ body.night[data-theme] .nbuild{background:var(--surface);border-color:var(--hair
 body.night[data-theme] .nbuild span{color:var(--muted);opacity:1}
 body.night[data-theme] .nbuild .ng{background:var(--acc-soft);color:var(--acc-ink)}
 body.night[data-theme] .nat{background:var(--acc-soft);border-color:transparent}
+body.night[data-theme] .nbuild.big{background:var(--orange);color:var(--on-acc);border:none;padding:22px 18px;min-height:112px;margin:4px 0 18px;gap:16px}
+body.night[data-theme] .nbuild.big b{font-size:21px;font-weight:750;letter-spacing:-.3px;margin-bottom:4px}
+body.night[data-theme] .nbuild.big>span{opacity:1}
+body.night[data-theme] .nbuild.big b{color:var(--on-acc)}
+body.night[data-theme] .nbuild.big>span>span{display:block;color:var(--on-acc);opacity:.72;font-size:13.5px;font-weight:600;line-height:1.35;letter-spacing:0}
+body.night[data-theme] .nbuild.big .ng{width:58px;height:58px;border-radius:18px;background:rgba(18,11,36,.14);color:var(--on-acc)}
+.nbuild .nchev{margin-left:auto;flex:none;opacity:.7}
+#v-late .vh .nst.on{color:#5FCB8F}#v-late .vh .nst.soon{color:#fbbf24}
 /* night: same flat look on near-black with a soft violet accent */
 body.night[data-theme]{
   --bg:#0C0B10; --bg-2:#111017; --surface:#16151D; --surface-2:#1F1D28; --surface-3:#2A2735;
@@ -1026,6 +1035,11 @@ body.night[data-theme]{
 </section>
 
 <!-- ============ DINING ============ -->
+<section class="page" id="v-late" data-title="Late-night food">
+  <div class="top rise" style="--i:0"><div class="title">Late-night food</div></div>
+  <div id="lateBody"></div>
+  <p class="note">Open places first, then by walking distance. Hours from Google Maps; menus and nutrition from each restaurant's published info.</p>
+</section>
 <section class="page" id="v-dining" data-title="Dining">
   <div class="top rise" style="--i:0"><div class="title">Dining</div></div>
   <label class="search rise" style="--i:1">
@@ -1051,11 +1065,10 @@ body.night[data-theme]{
 
 <!-- ============ OUT (nightlife mode) ============ -->
 <section class="page" id="v-out" data-title="Tonight">
-  <div class="top rise" style="--i:0"><div class="title">Tonight</div>
-    <button class="daybtn pressable" onclick="toggleNight(this)" aria-label="Back to day mode"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Day mode</button></div>
+  <div class="top rise" style="--i:0"><div class="title">Tonight</div></div>
   <div class="card nsum rise" style="--i:1" id="nSum"></div>
-  <div class="segment three rise" style="--i:2" id="outSeg"><div class="thumb" id="outThumb"></div>
-    <button data-t="drinks" onclick="outTab('drinks')">Drinks</button><button data-t="bars" onclick="outTab('bars')">Bars</button><button data-t="food" onclick="outTab('food')">Late-night food</button></div>
+  <div class="segment two rise" style="--i:2" id="outSeg"><div class="thumb" id="outThumb"></div>
+    <button data-t="drinks" onclick="outTab('drinks')">Drinks</button><button data-t="bars" onclick="outTab('bars')">Bars</button></div>
   <div id="outBody"></div>
   <p class="note">In nightlife mode your day runs until 3 AM, so a 1 AM slice still counts toward tonight. Drink numbers use standard pours (1.5 oz shots) and brand nutrition; bars may pour differently. Hours from Google Maps. 21+ only. Pace yourself and drink water.</p>
 </section>
@@ -1251,7 +1264,7 @@ body.night[data-theme]{
 
 <script>
 // ================= app shell =================
-const ORDER=['today','diary','dining','out','lift','map','more'];
+const ORDER=['today','diary','dining','late','out','lift','map','more'];
 let cur='today';
 const $=id=>document.getElementById(id);
 const navbar=$('navbar'), navTitle=$('navTitle');
@@ -1265,6 +1278,7 @@ function enter(page){
   if(page.id==='v-today'){ animateWeek(); setMacros(); }
 }
 function go(v,force){
+  if(v==='dining'&&STORE.night&&!force) v='late';
   if(v===cur) { const p=$('v-'+v); p.scrollTo({top:0,behavior:'smooth'}); return; }
   const from=$('v-'+cur), to=$('v-'+v);
   const dir=ORDER.indexOf(v)>ORDER.indexOf(cur)?1:-1;
@@ -1273,10 +1287,11 @@ function go(v,force){
   to.classList.remove('leaving'); to.classList.add('active');
   setTimeout(()=>from.classList.remove('leaving','enter'),240);
   cur=v;
-  document.querySelectorAll('nav .tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='out'&&b.dataset.v==='lift')||(v==='diary'&&b.dataset.v==='today')));
+  document.querySelectorAll('nav .tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='out'&&b.dataset.v==='lift')||(v==='late'&&b.dataset.v==='dining')||(v==='diary'&&b.dataset.v==='today')));
   navTitle.textContent=to.dataset.title||''; syncNavbar();
   enter(to);
   if(v==='out') renderOut();
+  if(v==='late') renderLate();
   if(v==='lift') renderLift();
   if(v==='map'){ if(!mapReady){ mapReady=true; setTimeout(fitMap,40); setTimeout(fitMap,540);} else apply(); }
 }
@@ -3934,7 +3949,8 @@ function renderTonight(){
 }
 function outTab(t,quiet){
   outSeg=t; outPlace=null;
-  const i=['drinks','bars','food'].indexOf(t); $('outThumb').style.transform=`translateX(${i*100}%)`;
+  if(t==='food') t='drinks';
+  outSeg=t; const i=['drinks','bars'].indexOf(t); $('outThumb').style.transform=`translateX(${i*100}%)`;
   document.querySelectorAll('#outSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   renderOutBody(); if(!quiet&&cur==='out') $('v-out').scrollTo({top:Math.max(0,Math.min($('v-out').scrollTop,$('outSeg').offsetTop-70)),behavior:'smooth'});
 }
@@ -3964,14 +3980,15 @@ function renderOutBody(){
   const selt=SELTZERS.map((x,i)=>nRow(x.n,`12 oz · ${x.abv}%`,x.cal,`openBeer(${i},'s')`)).join('');
   const wine=WINES.map((x,i)=>nRow(x.n,'5 oz glass',x.cal,`openWine(${i})`)).join('');
   box.innerHTML=(outBar?`<div class="nat"><span>Logging drinks at <b>${esc(atBar())}</b></span><button onclick="outBar=null;renderOutBody()">Clear</button></div>`:'')
-    +`<button class="nbuild pressable" onclick="openDrinkBuilder()"><span class="ng"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l-6 8v6M9 20h8M13 12 7 6"/></svg></span><span><b>Build your own drink</b><span>Liquor, single / double / triple, and your chaser: a full vodka cran or a soda with a splash</span></span></button>`
-    +`<div class="station">Mixed drinks</div><div class="card list0">${mixed}</div>`
-    +`<div class="station">Shots</div><div class="card list0">${shots}</div>`
-    +`<div class="station">Cocktails</div><div class="card list0">${cocktails}</div>`
-    +`<div class="station">Beer</div><div class="card list0">${beers}</div>`
-    +`<div class="station">Seltzers & malt drinks</div><div class="card list0">${selt}</div>`
-    +`<div class="station">Wine</div><div class="card list0">${wine}</div>`;
+    +`<button class="nbuild big pressable" onclick="openDrinkBuilder()"><span class="ng"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l-6 8v6M9 20h8M13 12 7 6"/></svg></span><span><b>Build your own drink</b><span>Pick the liquor, single / double / triple, and your mixer. Exact calories in seconds.</span></span><svg class="nchev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>`
+    +`<div class="vlist">`+[['mixed','Mixed drinks',MIXED.length,'Vodka soda, vodka cran, rum & coke…',mixed],['shots','Shots',LIQ.length,'Vodka, tequila, whiskey, rum…',shots],
+       ['cocktails','Cocktails',COCKTAILS.length,COCKTAILS.slice(0,3).map(x=>x.n).join(', ')+'…',cocktails],['beer','Beer',BEERS.length,BEERS.slice(0,3).map(x=>x.n).join(', ')+'…',beers],
+       ['seltzer','Seltzers & malt drinks',SELTZERS.length,SELTZERS.slice(0,3).map(x=>x.n).join(', ')+'…',selt],['wine','Wine',WINES.length,WINES.slice(0,3).map(x=>x.n).join(', ')+'…',wine]]
+      .map(([k,t,n,prev,body])=>`<div class="vg${drinkOpen.has(k)?' open':''}" id="dk-${k}"><button class="vhead" onclick="toggleDrinks('${k}')"><div class="vh"><b>${t}</b><span>${n} options</span><em>${esc(prev)}</em></div>
+        <svg class="vchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="vbody"><div class="list0">${body}</div></div></div>`).join('')+`</div>`;
 }
+const drinkOpen=new Set();
+function toggleDrinks(k){ const el=$('dk-'+k), open=!drinkOpen.has(k); if(open) drinkOpen.add(k); else drinkOpen.delete(k); el.classList.toggle('open',open); }
 function openBar(id){
   const p=NP[id], st=nStatus(p), w=placeWalk(p), wd=new Date(etNow().date+'T12:00:00').getDay();
   openForm({title:p.full||p.n,sub:p.addr,saveLabel:'Log a drink here',
@@ -3981,13 +3998,30 @@ function openBar(id){
     onSave:()=>{ outBar=id; outTab('drinks',1); if(cur!=='out') go('out'); setTimeout(()=>$('v-out').scrollTo({top:$('outSeg').offsetTop-70,behavior:'smooth'}),60); }});
 }
 function showPlaceOnMap(id){ const i=spots.findIndex(s=>s.night&&s.ids.includes(id)); go('map'); if(i>=0) setTimeout(()=>{ openPop(i); if(!LOC.routePts){ const s=spots[i]; S=Math.max(S,1.6); centerOn(s.x,s.y,false); } },mapReady?60:600); }
+let lateOpen=new Set();
 function openPlace(id){
-  const p=NP[id];
-  if(p.vt) return openHall(p.vt,1);
-  if(cur!=='out') go('out');
-  outSeg='food'; outPlace=id;
-  $('outThumb').style.transform='translateX(200%)'; document.querySelectorAll('#outSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t==='food'));
-  renderPlaceMenu(); setTimeout(()=>$('v-out').scrollTo({top:$('outSeg').offsetTop-70,behavior:'smooth'}),30);
+  const p=NP[id]; if(p.vt) return openHall(p.vt,1);
+  lateOpen.add(id); if(cur!=='late') go('late'); else renderLate();
+  setTimeout(()=>{ const el=$('lp-'+id); if(el) $('v-late').scrollTo({top:el.offsetTop-80,behavior:'smooth'}); },60);
+}
+function renderLate(){
+  const list=byOpen(NPLACES.filter(p=>p.kind==='food'));
+  $('lateBody').innerHTML=`<div class="vlist">${list.map(p=>{ const st=nStatus(p), w=placeWalk(p), open=lateOpen.has(p.id), r=!p.vt&&(xRests(p.menu)||[])[0];
+    const prev=r?r.sections.flatMap(x=>x.items.map(i=>i.n)).slice(0,3).join(', ')+'…':(p.vt?'Campus dining · see today\'s menu':'');
+    return `<div class="vg${open?' open':''}" id="lp-${p.id}"><button class="vhead" onclick="toggleLate('${p.id}')" aria-expanded="${open}">
+      <div class="vh"><b>${esc(p.n)}</b><span><span class="nst ${!st.known?'':st.open?(st.soon?'soon':'on'):'off'}">${esc(st.label||'')}</span>${w?' · '+esc(w):''}</span><em>${esc(prev)}</em></div>
+      <svg class="vchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${p.vt?'M9 6l6 6-6 6':'M6 9l6 6 6-6'}"/></svg></button>
+      <div class="vbody">${open?lateBody(p):''}</div></div>`; }).join('')}</div>`;
+}
+function lateBody(p){
+  const r=(xRests(p.menu)||[])[0];
+  const info=`<div class="vsub" style="text-transform:none;letter-spacing:0;font-weight:600">${esc(p.addr)} · <button class="nmaplink" style="padding:0" onclick="showPlaceOnMap('${p.id}')">Map</button>${r?` · nutrition from ${esc(r.nsrc||r.name)}`:''}</div>`;
+  if(!r||!r.sections.length) return info+`<div class="vnone">${esc(p.n)}’s menu isn’t in Gobble yet. <button class="link" onclick="openQuickAdd(null,null,'${esc(p.n).replace(/'/g,"\\'")}')">Quick add</button></div>`;
+  return info+r.sections.map((x,si)=>`${r.sections.length>1?`<div class="vsub">${esc(x.name)}</div>`:''}<div class="list0">${x.items.map((it,ii)=>xRow(it,0,si,ii,p.menu)).join('')}</div>`).join('');
+}
+function toggleLate(id){ const p=NP[id]; if(p.vt) return openHall(p.vt,1);
+  const el=$('lp-'+id), open=!lateOpen.has(id); if(open) lateOpen.add(id); else lateOpen.delete(id);
+  el.classList.toggle('open',open); const body=el.querySelector('.vbody'); if(open&&!body.innerHTML) body.innerHTML=lateBody(p);
 }
 function renderPlaceMenu(){
   const p=NP[outPlace], st=nStatus(p), w=placeWalk(p), r=(xRests(p.menu)||[])[0];

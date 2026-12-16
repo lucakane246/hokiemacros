@@ -1124,7 +1124,7 @@
       ]
      }
     ],
-    "nsrc": "Chick-fil-A"
+    "nsrc": "Chick-fil-A’s nutrition guide (Dec 2026)"
    },
    {
     "name": "Choolaah",
@@ -5037,14 +5037,14 @@
       ]
      }
     ],
-    "nsrc": "Chick-fil-A"
+    "nsrc": "Chick-fil-A’s nutrition guide (Dec 2026)"
    }
   ],
   "n_mcd": [
    {
     "name": "McDonald's",
     "basis": "the standard McDonald's menu",
-    "nsrc": "FatSecret’s listing of the chain’s published nutrition",
+    "nsrc": "McDonald’s published nutrition (2026)",
     "sections": [
      {
       "name": "Burgers",
@@ -6654,7 +6654,7 @@
    {
     "name": "Taco Bell",
     "basis": "the standard Taco Bell menu",
-    "nsrc": "FatSecret’s listing of the chain’s published nutrition",
+    "nsrc": "Taco Bell’s nutrition info (Oct 2026)",
     "sections": [
      {
       "name": "Tacos",
@@ -7280,7 +7280,7 @@
    {
     "name": "Waffle House",
     "basis": "the standard Waffle House menu",
-    "nsrc": "FatSecret’s listing of the chain’s published nutrition",
+    "nsrc": "Waffle House’s nutrition guide",
     "sections": [
      {
       "name": "Waffles",
