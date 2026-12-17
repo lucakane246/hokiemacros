@@ -3796,11 +3796,12 @@ function setStyle(st){
   const r=card.getBoundingClientRect();if(r.width){const cx=(r.width/2-TX)/S,cy=(r.height/2-TY)/S;minS=Math.max(r.width/WB[2],(r.height-navH())/WB[3]);if(S<minS)S=minS;TX=r.width/2-cx*S;TY=r.height/2-cy*S;apply()}
 }
 setStyle('clean');
-function zoomAt(f,cx,cy){const ns=Math.min(STORE.night?3:2,Math.max(minS,S*f));TX=cx-(cx-TX)*ns/S;TY=cy-(cy-TY)*ns/S;S=ns;
+function zoomAt(f,cx,cy,soon){const ns=Math.min(STORE.night?3:2,Math.max(minS,S*f));TX=cx-(cx-TX)*ns/S;TY=cy-(cy-TY)*ns/S;S=ns;
   // zoomed far out, ease the view so campus ends up dead centre
   const Z=0.3; if(f<1&&ns<Z){ const r=card.getBoundingClientRect(), k=Math.min(1,(Z-ns)/Math.max(1e-6,Z-minS)), kk=f<1?Math.min(1,k*0.35+(ns<=minS*1.001?1:0)):0;
     const tx=r.width/2-CAMPUS[0]*ns, ty=(r.height-navH())/2-CAMPUS[1]*ns; TX+=(tx-TX)*kk; TY+=(ty-TY)*kk; }
-  apply()}
+  soon?applySoon():apply()}
+let APPLY_RAF=0; function applySoon(){ if(!APPLY_RAF) APPLY_RAF=requestAnimationFrame(()=>{ APPLY_RAF=0; apply(); }); }
 function zoomBy(f){const r=card.getBoundingClientRect();zoomAt(f,r.width/2,r.height/2)}
 const pts=new Map();let pinch0=null;
 card.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -3808,11 +3809,20 @@ card.addEventListener('mousedown',e=>{if(!e.target.closest('.pop,.satbtn,.pin'))
 card.addEventListener('dragstart',e=>e.preventDefault());
 card.addEventListener('pointerdown',e=>{if(e.target.closest('.pop,.satbtn'))return;LOC.follow=false;$('locBtn').classList.remove('follow');card.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});inner.classList.add('drag');if(pts.size===2){const [a,b]=[...pts.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),s:S}}});
 card.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pts.size===1){TX+=e.clientX-prev.x;TY+=e.clientY-prev.y;apply()}
-  else if(pts.size===2&&pinch0){const [a,b]=[...pts.values()],r=card.getBoundingClientRect();zoomAt(pinch0.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch0.d/S,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}});
+  if(pts.size===1){TX+=e.clientX-prev.x;TY+=e.clientY-prev.y;applySoon()}
+  else if(pts.size===2&&pinch0){const [a,b]=[...pts.values()],r=card.getBoundingClientRect();zoomAt(pinch0.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch0.d/S,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,true)}});
 const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=null;if(!pts.size)inner.classList.remove('drag')};
+// Safari on a Mac sends trackpad pinches as gesture events (on iPhone the two-finger touch path above handles it)
+let G0=0; card.addEventListener('gesturestart',e=>{e.preventDefault();G0=S});
+card.addEventListener('gesturechange',e=>{e.preventDefault(); if(pts.size>=2||!G0) return; const r=card.getBoundingClientRect(); zoomAt(G0*e.scale/S,e.clientX-r.left,e.clientY-r.top,true)});
+card.addEventListener('gestureend',e=>{e.preventDefault();G0=0});
 card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up);
-card.addEventListener('wheel',e=>{e.preventDefault();const r=card.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+// mouse wheel / trackpad: zoom by how far the wheel actually moved (a trackpad sends dozens of tiny events a second),
+// and draw at most once per screen refresh
+card.addEventListener('wheel',e=>{e.preventDefault();const r=card.getBoundingClientRect();
+  const d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1), k=e.ctrlKey?0.012:0.0022;   // ctrlKey = trackpad pinch
+  const f=Math.min(1.5,Math.max(1/1.5,Math.exp(-d*k)));
+  zoomAt(f,e.clientX-r.left,e.clientY-r.top,true)},{passive:false});
 window.addEventListener('resize',()=>{if(document.getElementById('v-map').classList.contains('active'))fitMap()});
 
 
