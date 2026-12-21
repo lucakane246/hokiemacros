@@ -331,6 +331,8 @@ body.add-open .addscreen{transform:none;visibility:visible}
 .ahint{text-align:center;padding:30px 10px;color:var(--text-2)}
 .ahint h4{font-size:15px;font-weight:700;margin-bottom:14px}.ahint p{color:var(--muted);font-size:13.5px;margin-top:-6px}
 .tips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.rqhead{display:flex;justify-content:space-between;align-items:center}.rqclear{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;padding:4px 2px;cursor:pointer}
+.rqlist{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}.chip.rq{display:inline-flex;align-items:center;gap:6px}.chip.rq svg{opacity:.55}
 .spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--surface-3);border-top-color:var(--orange);margin:0 auto;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 /* detail sheet */
@@ -1847,7 +1849,13 @@ function searchFoods(q,tab){
   const hit=(h,t)=>h.includes(' '+t)||(t.length>3&&t.endsWith('s')&&h.includes(' '+t.slice(0,-1)));
   const mine=(tab==='all'||tab==='foods')?[...STORE.myFoods,...(builder&&builder.picking?[]:STORE.myMeals)].map(x=>({...x,_h:norm(x.n+' '+(x.b||''))})):[];
   const pool=[...mine,...(tab==='all'||tab==='rest'?venueIndex():[]),...(tab==='all'||tab==='vt'?diningIndex():[]),...((FOODS||[]).filter(f=>tab==='all'||(tab==='rest'?f.r:tab==='foods'?!f.r:false)))];
-  const out=[];
+  { const seen=new Set(); const extra=[];   // foods you've logged that aren't in today's lists (brand foods, older menus)
+    const hist=[...STORE.recent,...[...freqMap().values()].map(r=>r.f)];
+    if(hist.length){ for(const f of pool) seen.add(foodKey(f));
+      for(const f of hist){ const k=foodKey(f); if(seen.has(k)||f.my||f.items) continue; seen.add(k);
+        if(tab==='all'||(tab==='vt'&&f.vt)||(tab==='rest'&&(f.r||f.src==='X'))||(tab==='foods'&&!f.vt&&!f.r)) extra.push({...f,_h:norm(f.n+' '+(f.b||''))}); } }
+    pool.push(...extra); }
+  const qn=toks.join(' '), out=[];
   for(const f of pool){
     if(!toks.every(t=>hit(f._h,t))) continue;
     if(f.vt&&!f.quick&&prefsActive()&&conflicts(f.tags,f.al).length) continue;
@@ -1864,6 +1872,7 @@ function searchFoods(q,tab){
     if(/ (plain|whole|large|medium) /.test(name)) s+=2;
     s+=f.my||f.items?14:f.vr?12:f.vt?8:f.r?0:5;
     s-=f.n.length/10;
+    s+=histBoost(f,qn);
     out.push([s,f]);
   }
   return out.sort((a,b)=>b[0]-a[0]).slice(0,80).map(x=>x[1]);
@@ -1915,6 +1924,7 @@ function renderResults(){
     const picking=builder&&builder.picking, meals=picking?[]:STORE.myMeals.slice(0,8), foods=STORE.myFoods.slice(0,8), recent=STORE.recent.filter(x=>!(x.my&&foods.some(f=>f.id===x.id))).slice(0,12);
     lastResults=[...meals,...foods,...recent]; let off=0; const sec=(title,arr)=>{const h=arr.length?`<div class="station">${title}</div><div class="card list0 rlist">${arr.map((x,j)=>myRow(x,off+j)).join('')}</div>`:''; off+=arr.length; return h;};
     box.innerHTML=`<div class="mkrow"><button class="mkbtn pressable" onclick="openFoodForm()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Create food</button>${picking?'':`<button class="mkbtn pressable" onclick="builder=null;openMealBuilder()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h16a8 8 0 0 1-16 0zM9 9V5M15 9V5"/></svg>Create meal</button>`}</div>${picking?'':`<button class="mkbtn aibtn pressable" onclick="aiScan(addMeal,addDate)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>Scan a meal with AI</button>`}`
+      +((STORE.recentQ||[]).length&&!picking?`<div class="station rqhead">Recent searches<button class="rqclear" onclick="STORE.recentQ=[];saveStore();renderResults()">Clear</button></div><div class="rqlist">${STORE.recentQ.map(t=>`<button class="chip rq" onclick="$('addInput').value=this.dataset.q;onAddInput(this.dataset.q);renderResults()" data-q="${esc(t)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(t)}</button>`).join('')}</div>`:'')
       +sec('My meals',meals)+sec('My foods',foods)+sec('Recent',recent)
       +(lastResults.length?'':'')
       +`<div class="ahint" style="padding-top:18px"><h4>${lastResults.length?'Or try':'Search VT dining, everyday foods and restaurants'}</h4>
@@ -2161,16 +2171,32 @@ function relDay(d){ const t=todayISO(); if(d===t) return 'Today'; if(d===addDays
 // ---------- add / edit / delete ----------
 function foodKey(f){ return f.my?'my:'+f.id:f.vt?'vt:'+f.id:(f.id?'f:'+f.id:'n:'+(f.b||'')+f.n); }
 function slimFood(f){ const {_h,...rest}=f; return rest; }
+// ---------- search memory: foods you log often (and what you picked for a search) rank first, MyFitnessPal style ----------
+let FREQ=null;   // foodKey -> {n: times logged, last: ms, f: food}; rebuilt from your log when it changes
+function freqMap(){ if(FREQ) return FREQ; FREQ=new Map();
+  for(const day of Object.values(STORE.days||{})) for(const list of Object.values(day.meals||{})) for(const e of list||[]){ if(!e||!e.f) continue;
+    const k=foodKey(e.f), r=FREQ.get(k); if(r){ r.n++; if((e.at||0)>r.last){ r.last=e.at||0; r.f=e.f; } } else FREQ.set(k,{n:1,last:e.at||0,f:e.f}); }
+  return FREQ; }
+const qNorm=q=>norm(q).trim();
+function rememberSearch(f){ const q=addQ&&qNorm(addQ); if(!q||!document.body.classList.contains('add-open')) return;
+  STORE.recentQ=[addQ.trim(),...(STORE.recentQ||[]).filter(x=>qNorm(x)!==q)].slice(0,8);
+  const P=STORE.qpick=STORE.qpick||{}, k=foodKey(f); (P[q]=P[q]||{})[k]=(P[q][k]||0)+1;
+  const ks=Object.keys(P); if(ks.length>200) delete P[ks[0]]; }
+function histBoost(f,q){ const k=foodKey(f), r=freqMap().get(k); let b=0;
+  if(r){ b+=Math.min(36,14*Math.log2(1+r.n)); const days=(Date.now()-r.last)/864e5; if(days<3) b+=10; else if(days<14) b+=5; }
+  const P=STORE.qpick; if(P){ if(P[q]&&P[q][k]) b+=50+Math.min(20,P[q][k]*5);
+    else for(const qq in P) if(P[qq][k]&&qq.startsWith(q)){ b+=28; break; } }
+  return b; }
 function rememberRecent(f){ const k=foodKey(f); STORE.recent=[slimFood(f),...STORE.recent.filter(x=>foodKey(x)!==k)].slice(0,25); }
 function addEntry_(date,meal,f,serv,qty){
   const day=dayRec(date); (day.meals[meal]=day.meals[meal]||[]).push({id:uid(),f:slimFood(f),serv:{label:serv.label,g:serv.g},qty,at:Date.now()});
   STORE.lastServ=STORE.lastServ||{}; STORE.lastServ[foodKey(f)]={label:serv.label,g:serv.g,qty};
   const ks=Object.keys(STORE.lastServ); if(ks.length>300) delete STORE.lastServ[ks[0]];
-  rememberRecent(f); saveStore(); refreshLog();
+  rememberRecent(f); rememberSearch(f); FREQ=null; saveStore(); refreshLog();
 }
 function addEntry(...a){ keepData(); buzz('ok'); return addEntry_(...a); }
 function findEntry(id){ for(const [d,day] of Object.entries(STORE.days)) for(const [m,list] of Object.entries(day.meals||{})){ const i=list.findIndex(e=>e.id===id); if(i>=0) return {d,m,i,list,e:list[i]}; } return null; }
-function deleteEntry(id,silent){ const r=findEntry(id); if(!r) return; r.list.splice(r.i,1); saveStore(); refreshLog(); if(!silent) undoToast(`Removed ${r.e.f.n}`,()=>{ (dayRec(r.d).meals[r.m]=dayRec(r.d).meals[r.m]||[]).splice(r.i,0,r.e); saveStore(); refreshLog(); }); }
+function deleteEntry(id,silent){ const r=findEntry(id); if(!r) return; r.list.splice(r.i,1); FREQ=null; saveStore(); refreshLog(); if(!silent) undoToast(`Removed ${r.e.f.n}`,()=>{ (dayRec(r.d).meals[r.m]=dayRec(r.d).meals[r.m]||[]).splice(r.i,0,r.e); saveStore(); refreshLog(); }); }
 function copyMeal(from,to,meal){
   const src=entriesOf(from,meal); if(!src.length) return;
   const day=dayRec(to); day.meals[meal]=(day.meals[meal]||[]).concat(src.map(e=>({...e,id:uid(),at:Date.now()})));
