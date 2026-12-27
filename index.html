@@ -598,7 +598,7 @@ button.profile{width:100%;text-align:left;color:inherit;font:inherit}
 .lactive div{flex:1}.lactive b{display:block;font-size:16px}.lactive span{font-size:13px;color:var(--muted);font-weight:600}.lactive em{font-style:normal;font-weight:750;color:var(--orange-hi)}
 .lwork{display:block;width:100%;text-align:left}.lw1 b{display:block;font-size:17px;font-weight:750}.lw1 span{font-size:13px;color:var(--muted);font-weight:600}
 .lw2{margin-top:8px;font-size:13px;color:var(--text-2);font-weight:550;line-height:1.4}
-.lsess{padding:12px 16px;border-bottom:1px solid var(--hair)}.lsess:last-child{border:none}.lsess b{display:block;font-size:15px}.lsess span{font-size:12.5px;color:var(--muted);font-weight:600}
+.lsess{padding:12px 16px;border-bottom:1px solid var(--hair)}.lsess:last-child{border:none}button.lsess{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);font:inherit;color:inherit;cursor:pointer}button.lsess:last-child{border:none}.addgym{border-style:dashed}.gyedit{background:none;border:0;color:var(--orange-hi);font:inherit;font-weight:700;padding:4px 6px;margin-left:auto;cursor:pointer}#gyPick,#gyTo,.lsgym .mchips{flex-wrap:wrap}.gycheck{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14.5px;font-weight:600}.gycheck input{width:20px;height:20px;accent-color:var(--orange)}.lsgym{margin-top:14px}.lsess b{display:block;font-size:15px}.lsess span{font-size:12.5px;color:var(--muted);font-weight:600}
 .lexlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .lexrow,.wex,.lsx{background:var(--surface-2);border:1px solid var(--hair);border-radius:14px;padding:12px}
 .lexrow b,.lsx1 b{display:block;font-size:15.5px;font-weight:720}.lexrow>span,.llast{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
@@ -1746,7 +1746,8 @@ function renderMenu(){
   const xr=xRests(hall);
   if(!meals.length&&!xr.length){ m.innerHTML=`<div class="empty card">No menu posted for today.<span>${esc(statusLine(st))}</span></div>`; return; }
   let sections=meals[mealIdx]?.sections||[];
-  if(q) sections=meals.flatMap(ml=>ml.sections.map(s=>({name:`${ml.meal} · ${s.name}`,items:s.items.filter(id=>(DATA.items[id]?.n||'').toLowerCase().includes(q))}))).filter(s=>s.items.length);
+  if(q){ const hitIds=new Set(smartFilter([...new Set(meals.flatMap(ml=>ml.sections.flatMap(s=>s.items)))],q,id=>DATA.items[id]?.n||'',t=>diningIndex().concat(FOODS||[]).some(f=>f._h.includes(' '+t+' '))));
+    sections=meals.flatMap(ml=>ml.sections.map(s=>({name:`${ml.meal} · ${s.name}`,items:s.items.filter(id=>hitIds.has(id))}))).filter(s=>s.items.length); }
   if(!sections.length&&!(xr.length&&!q)){ m.innerHTML=`<div class="empty card">Nothing matches “${esc(query)}”.</div>`; return; }
   // halls with several restaurants: pick one first (search still covers the whole hall)
   let head='';
@@ -1844,9 +1845,46 @@ function venueCal(x){
   if(x.fid){ const f=x.fid.split('_').map(id=>fsCached('f:'+id)); if(f.every(Boolean)){ return Math.round(f.reduce((t,food)=>{ const v=fsDefault(food); return t+(v?+v.cal:0); },0)); } }
   return null;
 }
+// ---------- smart search, shared by food, dining menus and exercises ----------
+// "pull ups" = "Pull-Ups" = "pullups"; plurals match; typos are only tried when a normal search comes up short
+const stemOf=t=>t.length<4?t:t.replace(/ies$/,'y').replace(/(ch|sh|x|ss|o)es$/,'$1').replace(/([^s])s$/,'$1');
+function editDist(a,b,max){ if(Math.abs(a.length-b.length)>max) return max+1;   // counts a swapped pair of letters as one slip
+  let pp=null, p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){ const c=[i]; let lo=i;
+    for(let j=1;j<=b.length;j++){ let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) v=Math.min(v,pp[j-2]+1); c[j]=v; if(v<lo) lo=v; }
+    if(lo>max) return max+1; pp=p; p=c; }
+  return p[b.length]; }
+function hitWord(t,h){ if(h.includes(' '+t)) return true; if(t.length<4) return false; const s=stemOf(t);
+  return h.includes(' '+s)||(s.endsWith('y')&&h.includes(' '+s.slice(0,-1)+'ies')); }
+// words written together or apart: "pullups" vs "pull ups", "hash browns" vs "hashbrowns"
+function hitJoined(toks,i,words){ const t=toks[i];
+  for(const j of [i<toks.length-1?t+toks[i+1]:'',i?toks[i-1]+t:'']) if(j.length>4){ const js=stemOf(j); const w=words.find(w=>w.startsWith(js)); if(w) return [w]; }
+  if(t.length>4) for(let a=0;a<words.length-1;a++){ let run=words[a]; for(let b=a+1;b<words.length&&b<a+4;b++){ const before=run.length; run+=words[b];
+    if(stemOf(run)===stemOf(t)||(run.startsWith(t)&&t.length-before>=2)) return words.slice(a,b+1); if(run.length>t.length+2) break; } }
+  return null; }
+function typoWord(t,words,memo){ if(t.length<4||/\d/.test(t)) return null; const max=t.length>7?2:1; let best=null;
+  if(t.length>6&&words.length>1) words=words.concat(words.slice(1).map((w,i)=>words[i]+w),words.slice(2).map((w,i)=>words[i]+words[i+1]+w));   // "chikfila"
+  for(const w of words){ let d=memo.get(w);
+    if(d===undefined){ d=9; if(w.length>2&&(t.length>5||w[0]===t[0])){ d=editDist(t,w,max); if(d>max) d=9;
+        if(d>1&&t.length>4&&w.length>t.length&&editDist(t,w.slice(0,t.length),1)<2) d=Math.min(d,1.5); } memo.set(w,d); }
+    if(d<9&&(!best||d<best[0])) best=[d,w]; }
+  return best; }
+// null, or {d: how far off the spelling is, w: the words it matched}
+function matchText(toks,h,memos){ let d=0, w=[], words=null;
+  for(let i=0;i<toks.length;i++){ const t=toks[i]; if(hitWord(t,h)){ w.push(t); continue; }
+    words=words||h.trim().split(' '); const j=hitJoined(toks,i,words); if(j){ w.push(...j); continue; }
+    if(!memos) return null; const y=typoWord(t,words,memos[i]); if(!y) return null; d+=y[0]; w.push(y[1]); }
+  return {d,w:[...new Set(w)]}; }
+const tokensOf=q=>norm(q).trim().split(' ').filter(Boolean);
+// keep the items whose text matches; if nothing does, the closest spellings
+function smartFilter(list,q,textOf,known){ const toks=tokensOf(q); if(!toks.length) return list;
+  const hs=list.map(x=>norm(textOf(x))), ok=list.filter((x,i)=>matchText(toks,hs[i])); if(ok.length||(known&&toks.every(known))) return ok;   // spelled right, just not here
+  const memos=toks.map(()=>new Map()), r=hs.map(h=>matchText(toks,h,memos)), min=Math.min(...r.map(x=>x?x.d:99));
+  return min>90?[]:list.filter((x,i)=>r[i]&&r[i].d===min); }
+const FOOD_SHORT={pb:'peanut butter',pbj:'peanut butter jelly',oj:'orange juice',cfa:'chick fil a',mcd:'mcdonalds'};
 function searchFoods(q,tab){
-  const toks=norm(q).trim().split(' ').filter(Boolean); if(!toks.length) return [];
-  const hit=(h,t)=>h.includes(' '+t)||(t.length>3&&t.endsWith('s')&&h.includes(' '+t.slice(0,-1)));
+  const qtoks=tokensOf(q); if(!qtoks.length) return [];
   const mine=(tab==='all'||tab==='foods')?[...STORE.myFoods,...(builder&&builder.picking?[]:STORE.myMeals)].map(x=>({...x,_h:norm(x.n+' '+(x.b||''))})):[];
   const pool=[...mine,...(tab==='all'||tab==='rest'?venueIndex():[]),...(tab==='all'||tab==='vt'?diningIndex():[]),...((FOODS||[]).filter(f=>tab==='all'||(tab==='rest'?f.r:tab==='foods'?!f.r:false)))];
   { const seen=new Set(); const extra=[];   // foods you've logged that aren't in today's lists (brand foods, older menus)
@@ -1855,10 +1893,8 @@ function searchFoods(q,tab){
       for(const f of hist){ const k=foodKey(f); if(seen.has(k)||f.my||f.items) continue; seen.add(k);
         if(tab==='all'||(tab==='vt'&&f.vt)||(tab==='rest'&&(f.r||f.src==='X'))||(tab==='foods'&&!f.vt&&!f.r)) extra.push({...f,_h:norm(f.n+' '+(f.b||''))}); } }
     pool.push(...extra); }
-  const qn=toks.join(' '), out=[];
-  for(const f of pool){
-    if(!toks.every(t=>hit(f._h,t))) continue;
-    if(f.vt&&!f.quick&&prefsActive()&&conflicts(f.tags,f.al).length) continue;
+  const qn=qtoks.join(' ');
+  const score=(f,toks)=>{
     const name=norm(f.n), q=toks.join(' ');
     const seg=norm(f.n.split(/[,(;]/)[0]).trim();            // "Bananas, raw" -> "bananas"
     let s=0;
@@ -1872,10 +1908,18 @@ function searchFoods(q,tab){
     if(/ (plain|whole|large|medium) /.test(name)) s+=2;
     s+=f.my||f.items?14:f.vr?12:f.vt?8:f.r?0:5;
     s-=f.n.length/10;
-    s+=histBoost(f,qn);
-    out.push([s,f]);
-  }
-  return out.sort((a,b)=>b[0]-a[0]).slice(0,80).map(x=>x[1]);
+    return s+histBoost(f,qn); };
+  const skip=f=>f.vt&&!f.quick&&prefsActive()&&conflicts(f.tags,f.al).length;
+  const top=l=>l.sort((a,b)=>b[0]-a[0]).slice(0,80).map(x=>x[1]);
+  const run=toks=>{ const out=[]; for(const f of pool){ const m=matchText(toks,f._h); if(m&&!skip(f)) out.push([score(f,m.w),f]); } return top(out); };
+  let res=run(qtoks);
+  if(res.length<4&&qtoks.some(t=>FOOD_SHORT[t])){ const more=run(tokensOf(qtoks.map(t=>FOOD_SHORT[t]||t).join(' '))); res=res.concat(more.filter(f=>!res.includes(f))); }
+  // few hits and none spelled exactly like this: look for typos, closest spelling only
+  if(res.length<4&&!res.some(f=>qtoks.every(t=>f._h.includes(' '+t+' ')))){
+    const memos=qtoks.map(()=>new Map()), have=new Set(res); let c=[], min=99;
+    for(const f of pool){ if(have.has(f)) continue; const m=matchText(qtoks,f._h,memos); if(!m||!m.d||m.d>min||skip(f)) continue; if(m.d<min){ min=m.d; c=[]; } c.push([score(f,m.w),f]); }
+    res=res.concat(top(c)); }
+  return res.slice(0,80);
 }
 
 function defaultServing(f){
@@ -2410,7 +2454,62 @@ const GYM_FALLBACK={gyms:[{id:'war',n:'War Memorial Hall',short:'War Memorial',h
 let GYMS=GYM_FALLBACK, gymsLoaded=false;
 async function loadGyms(){ try{ const r=await fetchLive('data/gyms.json'); if(r.ok){ const j=await r.json(); if(j&&j.gyms&&j.gyms.length) GYMS=j; } }catch(e){} gymsLoaded=true; if(cur==='lift') renderLift(); }
 function L(){ const l=STORE.lift||(STORE.lift={}); l.workouts=l.workouts||[]; l.last=l.last||{}; l.sessions=l.sessions||[]; l.unit=l.unit||'lb'; if(!l.gym) l.gym='war'; return l; }
-const gymOf=id=>GYMS.gyms.find(g=>g.id===id)||GYMS.gyms[0];
+// your own gyms live in STORE.lift.myGyms: {id:'u…',n}; they have no equipment list, so they offer every exercise
+const myGyms=()=>(L().myGyms||[]).map(g=>({id:g.id,n:g.n,short:g.n,custom:true,groups:[]}));
+const allGyms=()=>GYMS.gyms.concat(myGyms());
+const gymOf=id=>allGyms().find(g=>g.id===id)||GYMS.gyms[0];
+const sessGym=s=>s.gymN||gymOf(s.gym).short||gymOf(s.gym).n;
+const gymPlace=(gid,act)=>/^Swimming/.test(act||'')&&gid==='mcc'?'McComas Pool':(g=>!g.custom&&PLACES[g.short]?g.short:'')(gymOf(gid));
+// exercises to pick from: this gym's list (every gym's, for your own gyms) plus the custom ones you've used
+function gymGroups(g){ let groups=g.groups||[];
+  if(g.custom){ const by=new Map(), seen=new Set(); GYMS.gyms.forEach(x=>(x.groups||[]).forEach(gr=>{ if(!by.has(gr.n)) by.set(gr.n,[]); gr.ex.forEach(e=>{ if(!seen.has(e.id)){ seen.add(e.id); by.get(gr.n).push(e); } }); }));
+    groups=[...by].map(([n,ex])=>({n,ex})); }
+  const l=L(), mine=new Map(); [...l.workouts,...l.sessions].forEach(w=>(w.ex||[]).forEach(x=>{ if(String(x.e).startsWith('c:')) mine.set(norm(x.e.slice(2)),{id:x.e,n:x.e.slice(2),t:'mine'}); }));
+  return mine.size?groups.concat({n:'My exercises',ex:[...mine.values()]}):groups; }
+const EX_SHORT={db:'dumbbell',bb:'barbell',rdl:'romanian deadlift',ohp:'overhead press',bike:'cycle'};
+const EX_TYPE={barbell:'Barbell',dumbbell:'Dumbbells',machine:'Machine',cable:'Cable',bodyweight:'Bodyweight',cardio:'Cardio',mine:'Yours'};
+function searchExercises(groups,q){ if(!tokensOf(q).length) return groups;
+  const q2=tokensOf(q).map(t=>EX_SHORT[t]||t).join(' '), all=groups.flatMap(gr=>gr.ex.map(x=>({x,gr})));
+  const strict=f=>all.filter(o=>matchText(tokensOf(q2),norm(f(o)))), name=o=>o.x.n, full=o=>`${o.x.n} ${EX_TYPE[o.x.t]||''} ${o.gr.n}`;
+  let r=strict(name); if(!r.length) r=strict(full); if(!r.length) r=smartFilter(all,q2,name); if(!r.length) r=smartFilter(all,q2,full);
+  const ok=new Set(r.map(o=>o.x)); return groups.map(gr=>({n:gr.n,ex:gr.ex.filter(x=>ok.has(x))})).filter(gr=>gr.ex.length); }
+function editGym(id){
+  const l=L(), g=id&&(l.myGyms||[]).find(x=>x.id===id), has=g?l.workouts.filter(w=>w.gym===id).length:0; let to='war';
+  window.gymDelTo=x=>{ to=x; document.querySelectorAll('#gyTo .mchip').forEach(b=>b.classList.toggle('on',b.dataset.g===x)); };
+  openForm({title:g?'Edit gym':'Add a gym',sub:g?g.n:'Keep its workouts in their own list',saveLabel:g?'Save':'Add gym',
+    body:`<label class="field"><span>Name</span><input class="numin" id="gyName" maxlength="28" value="${esc(g?g.n:'')}" placeholder="Home gym, Planet Fitness…" autofocus></label>
+      ${has?`<div class="field" style="margin-top:14px"><span>If you delete it, move its ${has} workout${has===1?'':'s'} to</span><div class="mchips places" id="gyTo">${allGyms().filter(x=>x.id!==id).map(x=>`<button class="mchip ${x.id===to?'on':''}" data-g="${x.id}" onclick="gymDelTo('${x.id}')">${esc(x.short||x.n)}</button>`).join('')}</div></div>`:''}`,
+    onSave:()=>{ const n=$('gyName').value.trim(); if(!n){ toast('Give the gym a name'); return false; }
+      if(allGyms().some(x=>x.id!==id&&[x.n,x.short].some(y=>norm(y||'')===norm(n)&&y.toLowerCase()===n.toLowerCase()))){ toast('You already have a gym with that name'); return false; }
+      if(g) g.n=n; else { const ng={id:'u'+uid(),n}; l.myGyms=(l.myGyms||[]).concat(ng); l.gym=ng.id; }
+      saveStore(); renderLift(); toast(g?'Gym renamed':`Added ${n}`); },
+    onDelete:g?()=>{ const back=JSON.stringify({myGyms:l.myGyms,gym:l.gym}), moved=l.workouts.filter(w=>w.gym===id), ss=l.sessions.filter(s=>s.gym===id);
+      moved.forEach(w=>w.gym=to); ss.forEach(s=>s.gymN=g.n); if(l.active&&l.active.gym===id) l.active.gym=to;
+      l.myGyms=l.myGyms.filter(x=>x.id!==id); if(l.gym===id) l.gym=to; saveStore(); renderLift();
+      undoToast(`Deleted ${g.n}`,()=>{ const l=L(); Object.assign(l,JSON.parse(back)); moved.forEach(w=>w.gym=id); ss.forEach(s=>delete s.gymN); saveStore(); renderLift(); }); }:null});
+}
+const gymChips=(on,fn)=>`<div class="mchips places" id="gyPick">${allGyms().map(x=>`<button class="mchip ${x.id===on?'on':''}" data-g="${x.id}" onclick="${fn}('${x.id}')">${esc(x.short||x.n)}</button>`).join('')}</div>`;
+function setSessGym(s,gid){ s.gym=gid; delete s.gymN; ((STORE.days[s.d]||{}).exercise||[]).forEach(e=>{ if(e.lift===s.id) e.place=gymPlace(gid,e.act); }); }
+// move a saved workout (and, if you want, the times you've already done it) to another gym
+function moveWorkout(id){
+  const l=L(), w=l.workouts.find(x=>x.id===id); if(!w) return; let to=w.gym; const from=w.gym, past=l.sessions.filter(s=>s.wid===id&&s.gym===from&&!s.gymN);
+  window.gymPick=x=>{ to=x; document.querySelectorAll('#gyPick .mchip').forEach(b=>b.classList.toggle('on',b.dataset.g===x)); };
+  openForm({title:'Move workout',sub:`${w.n} · now at ${gymOf(from).short||gymOf(from).n}`,saveLabel:'Move',
+    body:`<div class="field"><span>Move to</span>${gymChips(to,'gymPick')}</div>
+      ${past.length?`<label class="gycheck"><input type="checkbox" id="gyPast" checked><span>Also move the ${past.length===1?'time':past.length+' times'} you’ve already done it</span></label>`:''}`,
+    onSave:()=>{ if(to===from){ toast('Pick a different gym'); return false; } const all=past.length&&$('gyPast').checked, act=l.active&&l.active.wid===id;
+      const set=g=>{ w.gym=g; if(act&&L().active) L().active.gym=g; if(all) past.forEach(s=>setSessGym(s,g)); L().gym=g; saveStore(); refreshLog(); renderLift(); };
+      set(to); undoToast(`Moved to ${gymOf(to).short||gymOf(to).n}`,()=>set(from)); }});
+}
+function openPastSession(id){
+  const s=L().sessions.find(x=>x.id===id); if(!s) return; let to=s.gymN?'':s.gym;
+  window.gymPick=x=>{ to=x; document.querySelectorAll('#gyPick .mchip').forEach(b=>b.classList.toggle('on',b.dataset.g===x)); };
+  openForm({title:s.n,sub:`${relDay(s.d)} · ${s.min} min · ${sessGym(s)}`,saveLabel:'Save',
+    body:`<div class="lexlist">${s.ex.map(x=>`<div class="lexrow"><b>${esc(exName(x.e,x.n))}</b><span>${esc(x.cardio?fmtCardio(x.e,x):fmtSets(x.sets))}</span></div>`).join('')}</div>
+      <div class="field" style="margin-top:14px"><span>Gym</span>${gymChips(to,'gymPick')}</div>`,
+    onSave:()=>{ if(!to||(to===s.gym&&!s.gymN)) return; const g0=s.gym, n0=s.gymN; setSessGym(s,to); saveStore(); refreshLog(); renderLift();
+      undoToast(`Moved to ${gymOf(to).short||gymOf(to).n}`,()=>{ setSessGym(s,g0); if(n0) s.gymN=n0; saveStore(); refreshLog(); renderLift(); }); }});
+}
 function gymExercises(gid){ const g=gymOf(gid), m={}; (g.groups||[]).forEach(gr=>gr.ex.forEach(x=>m[x.id]={...x,grp:gr.n})); return m; }
 function exName(e,fallback){ if(String(e).startsWith('c:')) return e.slice(2); for(const g of GYMS.gyms) for(const gr of (g.groups||[])) for(const x of gr.ex) if(x.id===e) return x.n; return fallback||e; }
 // cardio exercises (t:'cardio' in gyms.json) log minutes + machine details instead of sets × reps
@@ -2484,19 +2583,20 @@ function liftGymStatus(g){ if(!g.hours||!DATA||!PLACES[g.hours]) return ''; cons
 function renderLift(){
   const l=L(), g=gymOf(l.gym), box=$('liftBody'); if(!box) return;
   if(!gymsLoaded){ loadGyms(); }
-  $('liftGyms').innerHTML=GYMS.gyms.map(x=>`<button class="chip ${x.id===l.gym?'on':''}" onclick="L().gym='${x.id}';saveStore();renderLift()">${esc(x.short||x.n)}</button>`).join('');
+  $('liftGyms').innerHTML=allGyms().map(x=>`<button class="chip ${x.id===l.gym?'on':''}" onclick="L().gym='${x.id}';saveStore();renderLift()">${esc(x.short||x.n)}</button>`).join('')+`<button class="chip addgym" onclick="editGym()">+ Add gym</button>`;
+  if(renderLift.g!==l.gym){ renderLift.g=l.gym; const r=$('liftGyms'), c=r.querySelector('.on'); if(c&&r.clientWidth) r.scrollLeft=c.offsetLeft-r.offsetLeft-(r.clientWidth-c.offsetWidth)/2; }
   const a=l.active, mine=l.workouts.filter(w=>w.gym===l.gym), other=l.workouts.length-mine.length;
   const st=liftGymStatus(g);
-  box.innerHTML=`${st?`<div class="hstat lstat">${st}</div>`:''}
+  box.innerHTML=`${st?`<div class="hstat lstat">${st}</div>`:g.custom?`<div class="hstat lstat">Your gym<button class="gyedit" onclick="editGym('${g.id}')">Rename or delete</button></div>`:''}
    ${g.placeholder?`<div class="lnote">${esc(g.n)}'s equipment list is coming soon. For now you can pick from common gym exercises or add your own.</div>`:''}
    ${a?`<button class="card lactive pressable" onclick="openSession()"><div><b>Workout in progress</b><span>${esc(a.n)} · ${esc(gymOf(a.gym).short)} · started ${Math.max(1,Math.round((Date.now()-a.t0)/60000))} min ago</span></div><em>Resume</em></button>`:''}
    <div class="lbtns"><button class="logbtn" onclick="editWorkout()">+ New workout</button><button class="logbtn ghost" onclick="importWorkout()">Import</button><button class="logbtn ghost" onclick="startSession(null)">Quick start</button></div>
    <div class="section-h"><h2>My workouts</h2><span class="muted">${mine.length?mine.length:''}</span></div>
    ${mine.length?mine.map(w=>`<button class="card lwork pressable" onclick="openWorkout('${w.id}')"><div class="lw1"><b>${esc(w.n)}</b><span>${w.ex.length} exercise${w.ex.length===1?'':'s'}${w.by?` · from ${esc(w.by)}`:''}${w.done?` · last done ${esc(relDay(w.done))}`:''}</span></div>
       <div class="lw2">${esc(w.ex.slice(0,4).map(x=>exName(x.e,x.n)).join(' · '))}${w.ex.length>4?' …':''}</div></button>`).join('')
-     :`<div class="card empty">No workouts for ${esc(g.short||g.n)} yet.<span>Build one from this gym's exercises, or import one a friend shared.</span></div>`}
+     :`<div class="card empty">No workouts for ${esc(g.short||g.n)} yet.<span>${g.custom?'Build one, import one, or open a workout from another gym and tap Move.':"Build one from this gym's exercises, or import one a friend shared."}</span></div>`}
    ${other?`<p class="note">${other} more workout${other===1?'':'s'} saved for other gyms.</p>`:''}
-   ${l.sessions.length?`<div class="section-h"><h2>Recent sessions</h2></div><div class="card group">${l.sessions.slice(0,6).map(s=>`<div class="lsess"><b>${esc(s.n)}</b><span>${esc(relDay(s.d))} · ${esc(gymOf(s.gym).short)} · ${s.min} min${(n=>n?` · ${n} sets`:'')(s.ex.reduce((a,x)=>a+(x.sets||[]).length,0))}${(c=>c?` · ${Math.round(c)} min cardio`:'')(s.ex.reduce((a,x)=>a+(x.cardio?x.min:0),0))}</span></div>`).join('')}</div>`:''}`;
+   ${l.sessions.length?`<div class="section-h"><h2>Recent sessions</h2></div><div class="card group">${l.sessions.slice(0,6).map(s=>`<button class="lsess" onclick="openPastSession('${s.id}')"><b>${esc(s.n)}</b><span>${esc(relDay(s.d))} · ${esc(sessGym(s))} · ${s.min} min${(n=>n?` · ${n} sets`:'')(s.ex.reduce((a,x)=>a+(x.sets||[]).length,0))}${(c=>c?` · ${Math.round(c)} min cardio`:'')(s.ex.reduce((a,x)=>a+(x.cardio?x.min:0),0))}</span></button>`).join('')}</div>`:''}`;
 }
 
 // ---------- workout sheet + editor ----------
@@ -2506,7 +2606,7 @@ function openWorkout(id){
     body:`<div class="lexlist">${w.ex.map(x=>{ const last=L().last[x.e];
         return `<div class="lexrow"><b>${esc(exName(x.e,x.n))}</b><span>${isCardio(x.e)?`${esc(x.reps)} min`:`${x.sets} × ${esc(x.reps)}${x.rest?` · rest ${x.rest}s`:''}`}</span>${x.note?`<em>${esc(x.note)}</em>`:''}
           ${last?`<span class="llast">Last: ${esc(fmtLast(x.e,last))} · ${esc(relDay(last.d))}</span>`:''}${overloadHint(x)}</div>`; }).join('')}</div>
-      <div class="lbtns" style="margin-top:14px"><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>shareWorkout('${w.id}'),240)">Share</button><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>editWorkout('${w.id}'),240)">Edit</button><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>editWorkout('${w.id}',true),240)">Duplicate</button></div>`,
+      <div class="lbtns" style="margin-top:14px"><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>shareWorkout('${w.id}'),240)">Share</button><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>editWorkout('${w.id}'),240)">Edit</button><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>editWorkout('${w.id}',true),240)">Duplicate</button><button class="logbtn ghost" onclick="closeForm();setTimeout(()=>moveWorkout('${w.id}'),240)">Move</button></div>`,
     onSave:()=>{ setTimeout(()=>startSession(w.id),240); },
     onDelete:()=>{ const l=L(), old=l.workouts; l.workouts=old.filter(x=>x.id!==w.id); saveStore(); renderLift();
       undoToast(`Deleted ${w.n}`,()=>{ L().workouts=old; saveStore(); renderLift(); }); }});
@@ -2530,7 +2630,7 @@ function weRender(){
   const box=$('weBody'); if(!box) return; $('fSave').textContent=wd.view==='list'?'Save workout':'Done';
   if(wd.view==='pick') return wePick();
   box.innerHTML=`<label class="field"><span>Name</span><input class="numin" id="weName" value="${esc(wd.n)}" placeholder="Push day, Legs, Upper A…" maxlength="40"></label>
-    <div class="field" style="margin-top:12px"><span>Gym</span><div class="mchips places">${GYMS.gyms.map(g=>`<button class="mchip ${g.id===wd.gym?'on':''}" onclick="weSync();wd.gym='${g.id}';$('fSub').textContent='${esc(g.n)}';weRender()">${esc(g.short||g.n)}</button>`).join('')}</div></div>
+    <div class="field" style="margin-top:12px"><span>Gym</span><div class="mchips places">${allGyms().map(g=>`<button class="mchip ${g.id===wd.gym?'on':''}" onclick="weSync();wd.gym='${g.id}';wd.grp='';$('fSub').textContent=gymOf(wd.gym).n;weRender()">${esc(g.short||g.n)}</button>`).join('')}</div></div>
     <div class="lexlist">${wd.ex.map((x,i)=>`<div class="wex"><div class="wex1"><b>${i+1}. ${esc(exName(x.e,x.n))}</b>
         <span class="wmv"><button onclick="weMove(${i},-1)" aria-label="Move up" ${i?'':'disabled'}>↑</button><button onclick="weMove(${i},1)" aria-label="Move down" ${i<wd.ex.length-1?'':'disabled'}>↓</button><button onclick="weSync();wd.ex.splice(${i},1);weRender()" aria-label="Remove">✕</button></span></div>
       ${isCardio(x.e)?`<div class="wex2"><label>Minutes<input class="numin wreps" inputmode="numeric" value="${esc(x.reps)}" placeholder="20"></label><input class="wsets" type="hidden" value="1"><input class="wrest" type="hidden" value="0"></div>`
@@ -2540,20 +2640,18 @@ function weRender(){
 }
 function weMove(i,d){ weSync(); const j=i+d; if(j<0||j>=wd.ex.length) return; [wd.ex[i],wd.ex[j]]=[wd.ex[j],wd.ex[i]]; weRender(); }
 function wePick(){
-  const g=gymOf(wd.gym), q=(wd.q||'').toLowerCase().trim(), have=new Set(wd.ex.map(x=>x.e));
-  const groups=(g.groups||[]).filter(gr=>!wd.grp||gr.n===wd.grp).map(gr=>({n:gr.n,ex:gr.ex.filter(x=>!q||x.n.toLowerCase().includes(q))})).filter(gr=>gr.ex.length);
+  const g=gymOf(wd.gym);
   $('weBody').innerHTML=`<button class="lback" onclick="wd.view='list';weRender()">‹ Back to workout</button>
-    <input class="numin" id="wePickQ" placeholder="Search ${esc(g.short||g.n)} exercises" value="${esc(wd.q||'')}" oninput="wd.q=this.value;wePickList()" autocomplete="off">
-    <div class="chips lgrp"><button class="chip ${!wd.grp?'on':''}" onclick="wd.grp='';wePickList()">All</button>${(g.groups||[]).map(gr=>`<button class="chip ${wd.grp===gr.n?'on':''}" onclick="wd.grp='${esc(gr.n)}';wePickList()">${esc(gr.n)}</button>`).join('')}</div>
+    <input class="numin" id="wePickQ" placeholder="${g.custom?'Search exercises':`Search ${esc(g.short||g.n)} exercises`}" value="${esc(wd.q||'')}" oninput="wd.q=this.value;wePickList()" autocomplete="off">
+    <div class="chips lgrp"><button class="chip ${!wd.grp?'on':''}" onclick="wd.grp='';wePickList()">All</button>${gymGroups(g).map(gr=>`<button class="chip ${wd.grp===gr.n?'on':''}" onclick="wd.grp='${esc(gr.n)}';wePickList()">${esc(gr.n)}</button>`).join('')}</div>
     <div id="wePickList"></div>`;
   wePickList();
 }
 function wePickList(){
   const g=gymOf(wd.gym), q=(wd.q||'').toLowerCase().trim(), have=new Set(wd.ex.map(x=>x.e));
   document.querySelectorAll('.lgrp .chip').forEach(c=>c.classList.toggle('on',(c.textContent==='All'&&!wd.grp)||c.textContent===wd.grp));
-  const groups=(g.groups||[]).filter(gr=>!wd.grp||gr.n===wd.grp).map(gr=>({n:gr.n,ex:gr.ex.filter(x=>!q||x.n.toLowerCase().includes(q))})).filter(gr=>gr.ex.length);
-  const T={barbell:'Barbell',dumbbell:'Dumbbells',machine:'Machine',cable:'Cable',bodyweight:'Bodyweight',cardio:'Cardio'};
-  $('wePickList').innerHTML=groups.map(gr=>`<div class="lgh">${esc(gr.n)}</div>${gr.ex.map(x=>`<button class="lpick ${have.has(x.id)?'on':''}" onclick="weAdd('${x.id}')"><b>${esc(x.n)}</b><span>${T[x.t]||''}</span><i>${have.has(x.id)?'✓':'+'}</i></button>`).join('')}`).join('')
+  const groups=searchExercises(gymGroups(g).filter(gr=>!wd.grp||gr.n===wd.grp),q), T=EX_TYPE;
+  $('wePickList').innerHTML=groups.map(gr=>`<div class="lgh">${esc(gr.n)}</div>${gr.ex.map(x=>`<button class="lpick ${have.has(x.id)?'on':''}" data-e="${esc(x.id)}" onclick="weAdd(this.dataset.e)"><b>${esc(x.n)}</b><span>${T[x.t]||''}</span><i>${have.has(x.id)?'✓':'+'}</i></button>`).join('')}`).join('')
     +`<div class="lgh">Not listed?</div><button class="lpick" onclick="weAddCustom()"><b>${q?`Add “${esc(wd.q.trim())}” as a custom exercise`:'Add a custom exercise'}</b><i>+</i></button>`;
 }
 function weAdd(id){ const i=wd.ex.findIndex(x=>x.e===id); if(i>=0) wd.ex.splice(i,1); else wd.ex.push(isCardio(id)?{e:id,n:exName(id),sets:1,reps:'20',rest:0,note:''}:{e:id,n:exName(id),sets:3,reps:'8-12',rest:90,note:''}); wePickList(); }
@@ -2567,7 +2665,7 @@ function workoutCode(w){ return b64e(JSON.stringify({v:1,n:w.n,g:w.gym,by:(STORE
   x:w.ex.map(x=>[x.e,exName(x.e,x.n),x.sets,x.reps,x.rest||0,x.note||''])})); }
 function parseWorkoutCode(t){ t=String(t||'').trim(); const m=t.match(/[?&#]w=([A-Za-z0-9_-]+)/); const code=m?m[1]:t.replace(/\s/g,'');
   try{ const o=JSON.parse(b64d(code)); if(!o||!o.x||!o.x.length) return null;
-    return {id:uid(),n:String(o.n||'Shared workout').slice(0,40),gym:GYMS.gyms.some(g=>g.id===o.g)?o.g:L().gym,by:String(o.by||'a friend').slice(0,30),
+    return {id:uid(),n:String(o.n||'Shared workout').slice(0,40),gym:allGyms().some(g=>g.id===o.g)?o.g:L().gym,by:String(o.by||'a friend').slice(0,30),
       ex:o.x.slice(0,40).map(a=>({e:String(a[0]),n:String(a[1]||a[0]).slice(0,50),sets:+a[2]||3,reps:String(a[3]||'8-12').slice(0,10),rest:+a[4]||0,note:String(a[5]||'').slice(0,80)}))}; }catch(e){ return null; } }
 async function shareWorkout(id){
   const w=L().workouts.find(x=>x.id===id); if(!w) return;
@@ -2633,7 +2731,7 @@ function lsRender(){
       <div class="lsh"><span>Set</span><span>${u}</span><span>Reps</span><span></span></div>
       ${x.sets.map((s,k)=>`<div class="lset ${s.ok?'ok':''}" data-x="${i}" data-s="${k}"><span>${k+1}</span><input class="numin lw" inputmode="decimal" value="${esc(s.w)}" placeholder="${esc(has(s.pw)?s.pw:'–')}" onchange="lsSync()"><input class="numin lr" inputmode="numeric" value="${esc(s.r)}" placeholder="${esc(has(s.pr)?s.pr:'–')}" onchange="lsSync()"><button class="lok" onclick="lsDone(${i},${k})" aria-label="Set done">✓</button></div>`).join('')}
       <div class="lsadd"><button onclick="lsAddSet(${i})">+ Add set</button>${x.sets.length>1?`<button onclick="lsSync();L().active.ex[${i}].sets.pop();saveStore();lsRender()">− Remove set</button>`:''}</div></div>`; }).join('')
-    +`<button class="logbtn addex" onclick="lsAddEx()">+ Add exercise</button><button class="ldiscard" onclick="discardSession()">Discard workout</button>`;
+    +`<button class="logbtn addex" onclick="lsAddEx()">+ Add exercise</button><div class="field lsgym"><span>Gym</span>${gymChips(a.gym,'lsGym')}</div><button class="ldiscard" onclick="discardSession()">Discard workout</button>`;
   a.ex.forEach((x,i)=>{ if(x.cardio) lsEst(i); });
 }
 // ✓ on a row you didn't type in keeps last time's (greyed) numbers
@@ -2646,6 +2744,7 @@ function lsCarDone(i){ lsSync(); const x=L().active.ex[i];
   x.ok=!x.ok; saveStore(); lsRender(); }
 function lsAddSet(i){ lsSync(); const x=L().active.ex[i], p=x.sets[x.sets.length-1];
   x.sets.push({r:'',w:'',pr:p?(has(p.r)?p.r:p.pr):'',pw:p?(has(p.w)?p.w:p.pw):'',ok:false}); saveStore(); lsRender(); }
+function lsGym(id){ lsSync(); L().active.gym=id; saveStore(); renderLift(); lsTick(); document.querySelectorAll('#gyPick .mchip').forEach(b=>b.classList.toggle('on',b.dataset.g===id)); }
 function lsAddEx(){ lsSync(); const a=L().active; closeForm();
   setTimeout(()=>{ wd={id:'_s',n:a.n,gym:a.gym,ex:[],view:'pick',q:''};
     openForm({title:'Add exercise',sub:gymOf(a.gym).n,saveLabel:'Add to workout',body:'<div id="weBody"></div>',onOpen:weRender,
@@ -2666,7 +2765,7 @@ function finishSession(){
   const w=a.wid&&l.workouts.find(x=>x.id===a.wid); if(w) w.done=d;
   l.active=null;
   // diary: each cardio piece as its own activity, the lifting as Weightlifting with a sets/reps-based estimate
-  const lb=latestWeight(), gname=gymOf(a.gym).short, gplace=PLACES[gname]?gname:'';
+  const lb=latestWeight(), gplace=gymPlace(a.gym);
   const cmin=cardio.reduce((t,x)=>t+x.c.min,0), lmin=done.length?Math.max(5,Math.round(min-cmin)):0, lift=liftBurn(done,lmin);
   if(lb){ const day=dayRec(d), recs=[];
     if(lmin) recs.push({id:uid(),act:'Weightlifting',place:gplace,min:lmin,cal:lift.kcal,detail:`${lift.sets} sets · ${lift.reps} reps`,at:Date.now(),lift:a.id});
